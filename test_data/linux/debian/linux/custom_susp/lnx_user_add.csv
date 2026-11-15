@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:59:55.340185+00:00,Content Modification Time,LOG,Log File,[sudo] kenny : TTY=pts/0 ; PWD=/home/kenny ; USER=root ; COMMAND=/usr/sbin/useradd suspuser,text/syslog,EXT:/var/log/auth.log.1,-
+2025-05-26T02:59:55.360766+00:00,Content Modification Time,LOG,Log File,[useradd  pid: 10628] new user: name=suspuser  UID=1003  GID=1003  home=/home/suspuser  shell=/bin/sh  from=/dev/pts/1,text/syslog,EXT:/var/log/auth.log.1,-

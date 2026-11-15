@@ -12,7 +12,7 @@ tags:
   - account_creation
 author: Java Kanaya Prada
 date: 2025/05/30
-modified: 2025/05/30
+modified: 2026/11/15
 logsource:
   product: linux
   service:
@@ -28,13 +28,14 @@ detection:
     '|re':
       - 'useradd.*pid:\s*\d+\]'
       - '(new user:|new group:|failed adding user)'
-      - 'TTY=.*COMMAND=.*useradd'
+      # executed program must be useradd itself (not e.g. "grep 'useradd' ...")
+      - 'TTY=.*COMMAND=\S*useradd\b'
   condition: keywords
 level: medium
 category: Account Management
 high_level_event:
   type: User Add Activity
-  description: "User addition activity: {keys[Activity_Type]}'"
+  description: "User addition activity: {keys[Activity_Type]}"
   keys:
     - name: Activity_Type
       source: extract_useradd_activity_type

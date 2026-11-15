@@ -7,7 +7,7 @@ tags:
   - 
 author: Java Kanaya Prada
 date: 2025/05/27
-modified: 2025/05/27
+modified: 2026/11/15
 logsource:
   product: 
     - firefox
@@ -21,10 +21,11 @@ logsource:
     - kali
 detection:
   keywords:
-    '|all':
-      - 'WEBHIST'
-      - 'https'
-      - 'www.youtube.com/watch'
+    # The visited URL itself must be a /watch URL (it directly follows the
+    # source "WEBHIST" in the matched text), so a page merely visited *from*
+    # a /watch URL is not counted as a video watch.
+    '|all|re':
+      - '-WEBHIST https://www\.youtube\.com/watch\?'
   condition: keywords
 level: informational
 category: Web

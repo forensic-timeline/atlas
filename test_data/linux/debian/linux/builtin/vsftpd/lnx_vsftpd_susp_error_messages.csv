@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:56:38.000000+00:00,Added Time,LOG,vsftpd log,"[pid 10387] CONNECT: Client ""::ffff:127.0.0.1""  ""Connection refused: too many sessions for this address.""",text/vsftpd,EXT:/var/log/vsftpd.log.1,-

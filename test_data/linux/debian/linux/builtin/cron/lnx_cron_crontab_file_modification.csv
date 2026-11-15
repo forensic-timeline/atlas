@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:57:51.856216+00:00,Content Modification Time,LOG,Systemd journal,kuncen [crontab  pid: 10595] (kenny) REPLACE (kenny),systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/user-1000.journal,-
+2025-05-26T02:57:51.856377+00:00,Content Modification Time,LOG,Log File,[crontab  pid: 10595] (kenny) REPLACE (kenny),text/syslog,EXT:/var/log/syslog.1,-

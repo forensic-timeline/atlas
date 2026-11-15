@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:32:33.208710+00:00,Content Modification Time,LOG,Systemd journal,kuncen [systemd  pid: 1] Stopping firewalld.service - firewalld - dynamic firewall daemon...,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@bc63a2483d2143a6ab069393f95a122d-00000000000091fd-00063600a571a0c4.journal,-
+2025-05-26T02:52:12.589141+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] Stopping firewalld.service - firewalld - dynamic firewall daemon...,text/syslog,EXT:/var/log/syslog.1,-

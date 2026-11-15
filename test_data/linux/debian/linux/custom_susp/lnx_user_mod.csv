@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T03:00:39.364797+00:00,Content Modification Time,LOG,Log File,[sudo] kenny : TTY=pts/0 ; PWD=/home/kenny ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo suspuser,text/syslog,EXT:/var/log/auth.log.1,-
+2025-05-26T03:00:39.376469+00:00,Content Modification Time,LOG,Log File,[usermod  pid: 10646] add 'suspuser' to group 'sudo',text/syslog,EXT:/var/log/auth.log.1,-
