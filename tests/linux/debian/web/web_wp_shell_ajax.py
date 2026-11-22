@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Tests for the web_wp_shell_ajax rule (Direct Invocation of AJAX Endpoint (Shell))."""
+
+import unittest
+
+from tests import test_lib
+
+
+class WebWpShellAjaxRuleTest(test_lib.RuleTestCase):
+  """Tests for the web_wp_shell_ajax rule."""
+
+  def testMatch(self):
+    """Tests that every test data row matches the rule."""
+    # Synthetic test data: the artifact is not in the datasets; the row follows the
+    # Plaso format of real rows of the same parser.
+    rule = self._LoadRule(['linux', 'debian', 'web', 'web_wp_shell_ajax.yml'])
+    rows = self._ReadTestData(['linux', 'debian', 'web', 'web_wp_shell_ajax.csv'])
+
+    self.assertEqual(len(rows), 1)
+    self.CheckRuleMatches(rule, rows)
+
+
+if __name__ == '__main__':
+  unittest.main()

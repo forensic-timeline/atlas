@@ -1,0 +1,48 @@
+title: Version Control Commands in HTTP Request
+id: 1af4b6ec-0b44-4b8e-bf7f-7a5f3c8b1c16
+status: test
+description: Detects decoded payloads in HTTP requests containing version control tool keywords such as git, svn, or hg, which may indicate webshell post-exploitation behavior.
+author: Converted based on sample event
+tags:
+  - exploit
+  - webshell
+  - http
+  - decoded
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  keywords:
+    - '"git'
+    - '"svn'
+    - '"hg'
+  condition: keywords
+
+falsepositives:
+  - Forensic replay logs
+  - Controlled pentesting environment
+level: high
+category: Web Application Attack
+high_level_event:
+  type: Version Control Commands in HTTP Request
+  description: "Version Control Commands in HTTP Request: '{keys[Decoded_Payload]}' via {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]})"
+  keys:
+    - name: Decoded_Payload
+      source: extract_decoded_payload
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Version Control Commands in HTTP Request found in {evidence}"

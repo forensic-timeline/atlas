@@ -1,0 +1,49 @@
+title: Process Commands in HTTP Request
+id: d0cb1e46-f3b4-4c02-9b74-6b48fd8c6341
+status: test
+description: Detects decoded payloads in HTTP requests containing process or session-related command keywords, commonly associated with webshell post-exploitation activity.
+author: Converted based on sample event
+tags:
+  - exploit
+  - webshell
+  - http
+  - decoded
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  keywords:
+    - '"ps'
+    - '"top'
+    - '"tmux'
+    - '"screen'
+  condition: keywords
+
+falsepositives:
+  - Forensic replay logs
+  - Controlled pentesting environment
+level: high
+category: Web Application Attack
+high_level_event:
+  type: Process Commands in HTTP Request
+  description: "Process Commands in HTTP Request: '{keys[Decoded_Payload]}' via {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]})"
+  keys:
+    - name: Decoded_Payload
+      source: extract_decoded_payload
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Process Commands in HTTP Request found in {evidence}"

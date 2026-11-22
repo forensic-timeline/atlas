@@ -86,7 +86,38 @@ against `detection.keywords`:
 - `'|re'`: keywords are regular expressions (`re.search`);
 - `'|all'`: **all** keywords must match (`'|all|re'` combines both).
 
-`logsource` and `condition` are not used for filtering.
+Matching is case-sensitive; start a regex with `(?i)` to ignore case.
+
+A rule that needs several independent matches uses keyword groups instead of a
+single `keywords` entry. Each group has the same format as `keywords`; the groups
+are numbered and their meaning is written as a comment. `condition` combines
+them with `and`, `or`, `not` and parentheses (precedence: not > and > or):
+
+```yaml
+detection:
+  # keywords_group_1: sudo command log line
+  keywords_group_1:
+    '|re':
+      - '(?i)\bsudo\b.*\bCOMMAND='
+  # keywords_group_2: web directory
+  keywords_group_2:
+    - 'var/www'
+    - 'tmp/lscpd'
+  # keywords_group_3: executed command
+  keywords_group_3:
+    '|re':
+      - '(?i)COMMAND=(\S*/)?cat(\s|$)'
+  condition: keywords_group_1 and keywords_group_2 and keywords_group_3
+```
+
+`logsource` is not used for filtering; `condition` is only used with keyword
+groups.
+
+Rules under `rules/linux/debian/web/` that look for shell commands in HTTP
+requests (`web_req_with_cmd_*`, `web_lfi`) match the payload decoded by
+`sigmadft -d` (appended to the message as `[DECODED: ...]`). Their test data
+keeps the original message, and the test decodes it with
+`test_lib.DecodeRows()` before matching.
 
 ## Adding a rule
 

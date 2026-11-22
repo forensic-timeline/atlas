@@ -1,0 +1,54 @@
+title: Remote Code Execution
+id: 9c4e8bd9-5aa1-42f5-b9f9-2fb3adfa6898
+status: test
+description: Detects use of suspicious RCE such as md5() in HTTP request parameters which may indicate exploitation attempts.
+author: Converted based on sample event
+tags:
+  - exploit
+  - injection
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  keywords:
+    - 'md5('
+    - 'sha1('
+    - 'sleep('
+    - 'benchmark('
+    - 'updatexml('
+    - 'extractvalue('
+    - 'base64'
+    - 'cmd='
+    - 'command='
+  condition: keywords
+
+falsepositives:
+  - Internal testing
+  - Debug or development API functions
+level: medium
+category: Web Application Attack
+high_level_event:
+  type: Remote Code Execution
+  description: "Remote Code Execution: '{keys[Command]}' via {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]})"
+  keys:
+    - name: Command
+      source: extract_webshell_command
+    - name: Decoded_Payload
+      source: extract_decoded_payload
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Remote Code Execution found in {evidence}"

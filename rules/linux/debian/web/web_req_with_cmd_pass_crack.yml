@@ -1,0 +1,50 @@
+title: Password Cracking Commands in HTTP Request
+id: 3cc6c91d-bc42-4b76-9d5e-8bd51eeacb42
+status: test
+description: Detects decoded payloads in HTTP requests containing password cracking tool keywords such as hydra, medusa, john, or hashcat, often associated with post-exploitation webshell activity.
+author: Converted based on sample event
+tags:
+  - exploit
+  - webshell
+  - http
+  - decoded
+  - privilege-escalation
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  keywords:
+    - '"hydra'
+    - '"medusa'
+    - '"john'
+    - '"hashcat'
+  condition: keywords
+
+falsepositives:
+  - Forensic replay logs
+  - Controlled pentesting environment
+level: critical
+category: Web Application Attack
+high_level_event:
+  type: Password Cracking Commands in HTTP Request
+  description: "Password Cracking Commands in HTTP Request: '{keys[Decoded_Payload]}' via {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]})"
+  keys:
+    - name: Decoded_Payload
+      source: extract_decoded_payload
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Password Cracking Commands in HTTP Request found in {evidence}"

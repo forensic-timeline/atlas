@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-18T12:41:03.000000+00:00,Recorded Time,LOG,Apache Access Log,http_request: GET /wp-login.php HTTP/1.1 from: 192.168.115.21 code: 200 user_agent: WPScan v3.8.22 (https://wpscan.com/wordpress-security-scanner),text/apache_access,OS:evidences\\apache2\\intranet.price.fox.org-access.log.2,-

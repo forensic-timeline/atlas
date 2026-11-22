@@ -9,10 +9,14 @@ Rule matching replicates SigmaDFT and is provided by tools/sigmadft_label.py,
 so the tests only need Python 3.9+ and PyYAML (no SigmaDFT install).
 """
 
+import base64
+import binascii
 import csv
 import os
+import re
 import sys
 import unittest
+from urllib.parse import unquote_plus
 
 ATLAS_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 RULES_PATH = os.path.join(ATLAS_PATH, 'rules')
@@ -30,6 +34,52 @@ PLASO_COLUMNS = [
     'message', 'parser', 'display_name', 'tag']
 
 csv.field_size_limit(10_000_000)
+
+_REQUEST_URI = re.compile(r'http_request:\s+\S+\s+(\S+)')
+_QUERY_VALUE = re.compile(r'[?&][^=\s&]+=([^&\s]+)')
+_PHP_BASE64 = re.compile(r'base64_decode\(\s*\\*[\'"]([A-Za-z0-9+/=]+)\\*[\'"]\s*\)')
+_BASE64_VALUE = re.compile(r'[A-Za-z0-9+/]{4,}={0,2}')
+
+
+def _DecodeBase64(value):
+  """Decodes a base64 value to text, or returns None if it is not base64 text."""
+  if not _BASE64_VALUE.fullmatch(value):
+    return None
+  try:
+    text = base64.b64decode(value + '=' * (-len(value) % 4), validate=True).decode('utf-8')
+  except (binascii.Error, UnicodeDecodeError, ValueError):
+    return None
+  return text if text.isprintable() else None
+
+
+def DecodeRows(rows):
+  """Simple payload decoding for rules that match decoded payloads.
+
+  Mirrors the output of sigmadft -d (``message [DECODED: text]``) for the
+  payloads in the test data: base64 in base64_decode("...") and base64 query
+  string values of an HTTP request (URL decoded first). Unlike sigmadft, no
+  other encodings and no command keyword scoring are used.
+
+  Args:
+    rows (list[list[str]]): log rows in the Plaso column format.
+
+  Returns:
+    list[list[str]]: copies of the rows with the decoded text appended to the
+        message, rows without a base64 payload unchanged.
+  """
+  decoded_rows = []
+  for row in rows:
+    message = row[4]
+    values = _PHP_BASE64.findall(message)
+    uri = _REQUEST_URI.search(message)
+    if uri:
+      values.extend(unquote_plus(v) for v in _QUERY_VALUE.findall(uri.group(1)))
+    decoded = next((t for t in map(_DecodeBase64, values) if t), None)
+    row = list(row)
+    if decoded:
+      row[4] = f'{message} [DECODED: {" ".join(decoded.split())}]'
+    decoded_rows.append(row)
+  return decoded_rows
 
 
 class RuleTestCase(unittest.TestCase):

@@ -1,0 +1,44 @@
+title: Login Cyberpanel Attempts
+id: 3e7df0a1-58d8-4d15-bd21-6a9a9b98dffe
+status: test
+description: Detects POST requests targeting common login endpoints such as login.php and wp-login.php.
+author: Converted based on sample event
+tags:
+  - recon
+  - bruteforce
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  # request URI of the CyberPanel login endpoints
+  keywords:
+    '|re':
+      - '(?i)http_request: \S+ \S*(verifyLogin|websiteFunctions)'
+  condition: keywords
+
+falsepositives:
+  - Legitimate user authentication
+  - Routine CMS administration activity
+level: high
+category: Web Application Attack
+high_level_event:
+  type: Login Cyberpanel Attempts
+  description: "Login Cyberpanel Attempts: {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]}, user agent {keys[User_Agent]})"
+  keys:
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Login Cyberpanel Attempts found in {evidence}"

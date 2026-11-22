@@ -9,7 +9,12 @@ Detection replicates SigmaDFT (https://github.com/forensic-timeline/sigmadft):
     such as '|all|re':
         re  -> each keyword is a regex (re.search), otherwise substring match
         all -> every keyword must match, otherwise any keyword is enough
-  - `logsource` and `condition` are not used for filtering (same as SigmaDFT).
+  - instead of one `keywords` entry, a rule may define several keyword groups
+    (`keywords_group_1`, `keywords_group_2`, ..., same format as `keywords`)
+    combined by `condition` with and / or / not / parentheses, e.g.
+        condition: keywords_group_1 and (keywords_group_2 or keywords_group_3)
+  - `logsource` is not used for filtering (same as SigmaDFT); `condition` is
+    only used for keyword groups.
 
 Output: the input CSV with all rows kept, plus a `label` column holding
 `high_level_event.type` of every matching rule (fallback: rule `title`),
@@ -42,19 +47,9 @@ def discover_rules(rules_dir: Path):
     return sorted(files, key=lambda p: "/" + str(p.relative_to(rules_dir)))
 
 
-def load_rule(path: Path):
-    """Parse one rule into (label, keywords, use_regex, require_all)."""
-    with open(path, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-
-    if not isinstance(data, dict):
-        raise ValueError("rule file is not a YAML mapping")
-
-    detection = data.get("detection", {})
-    if not isinstance(detection, dict):
-        raise ValueError("detection must be a mapping")
-
-    keywords = detection.get("keywords", [])
+def load_keywords(value, path: Path):
+    """Parse one keywords value (list, string or {'|mods': [...]}) into a matcher dict."""
+    keywords = value
     modifiers = []
     if isinstance(keywords, dict):
         modifier_key = next(iter(keywords))
@@ -65,11 +60,6 @@ def load_rule(path: Path):
         keywords = [keywords]
     if not keywords:
         raise ValueError("at least one keyword is required")
-
-    hle = data.get("high_level_event")
-    label = (hle or {}).get("type") if isinstance(hle, dict) else None
-    if not label:
-        label = data.get("title") or path.stem
 
     use_regex = "re" in modifiers
     patterns = []
@@ -84,21 +74,126 @@ def load_rule(path: Path):
         else:
             patterns.append(kw)
 
-    return {
-        "title": data.get("title", path.stem),
-        "label": str(label),
-        "patterns": patterns,
-        "use_regex": use_regex,
-        "require_all": "all" in modifiers,
-    }
+    return {"patterns": patterns, "use_regex": use_regex, "require_all": "all" in modifiers}
+
+
+def keywords_match(keywords, text: str) -> bool:
+    if keywords["use_regex"]:
+        results = (p is not None and p.search(text) is not None for p in keywords["patterns"])
+    else:
+        results = (p in text for p in keywords["patterns"])
+    return all(results) if keywords["require_all"] else any(results)
+
+
+CONDITION_TOKEN = re.compile(r"\s*(\(|\)|[A-Za-z_][A-Za-z0-9_]*)\s*")
+
+
+def parse_condition(condition, group_names):
+    """Parse a condition into a nested tuple tree.
+
+    Grammar (precedence not > and > or):
+        expr := term ('or' term)* ; term := factor ('and' factor)*
+        factor := 'not' factor | '(' expr ')' | <group name>
+    Tree nodes: ('or', a, b), ('and', a, b), ('not', a), ('group', name).
+    """
+    if not isinstance(condition, str) or not condition.strip():
+        raise ValueError("condition is required for keyword groups")
+    text = condition.strip()
+    tokens, position = [], 0
+    while position < len(text):
+        match = CONDITION_TOKEN.match(text, position)
+        if not match:
+            raise ValueError(f"invalid condition syntax at '{text[position:]}'")
+        tokens.append(match.group(1))
+        position = match.end()
+    state = {"i": 0}
+
+    def peek():
+        return tokens[state["i"]] if state["i"] < len(tokens) else None
+
+    def take():
+        token = peek()
+        state["i"] += 1
+        return token
+
+    def expr():
+        node = term()
+        while peek() == "or":
+            take()
+            node = ("or", node, term())
+        return node
+
+    def term():
+        node = factor()
+        while peek() == "and":
+            take()
+            node = ("and", node, factor())
+        return node
+
+    def factor():
+        token = take()
+        if token == "not":
+            return ("not", factor())
+        if token == "(":
+            node = expr()
+            if take() != ")":
+                raise ValueError(f"missing ')' in condition '{condition}'")
+            return node
+        if token is None or token in ("and", "or", ")"):
+            raise ValueError(f"unexpected '{token}' in condition '{condition}'")
+        if token not in group_names:
+            raise ValueError(f"condition refers to unknown keyword group '{token}'")
+        return ("group", token)
+
+    tree = expr()
+    if state["i"] != len(tokens):
+        raise ValueError(f"unexpected '{tokens[state['i']]}' in condition '{condition}'")
+    return tree
+
+
+def evaluate_condition(node, groups, text: str) -> bool:
+    kind = node[0]
+    if kind == "group":
+        return keywords_match(groups[node[1]], text)
+    if kind == "not":
+        return not evaluate_condition(node[1], groups, text)
+    if kind == "and":
+        return evaluate_condition(node[1], groups, text) and evaluate_condition(node[2], groups, text)
+    return evaluate_condition(node[1], groups, text) or evaluate_condition(node[2], groups, text)
+
+
+def load_rule(path: Path):
+    """Parse one rule into its label and keyword matcher(s)."""
+    with open(path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
+    if not isinstance(data, dict):
+        raise ValueError("rule file is not a YAML mapping")
+
+    detection = data.get("detection", {})
+    if not isinstance(detection, dict):
+        raise ValueError("detection must be a mapping")
+
+    hle = data.get("high_level_event")
+    label = (hle or {}).get("type") if isinstance(hle, dict) else None
+    if not label:
+        label = data.get("title") or path.stem
+
+    rule = {"title": data.get("title", path.stem), "label": str(label)}
+
+    group_names = [name for name in detection if name != "condition"]
+    if group_names and group_names != ["keywords"]:
+        rule["groups"] = {name: load_keywords(detection[name], path) for name in group_names}
+        rule["condition"] = parse_condition(detection.get("condition"), rule["groups"])
+    else:
+        rule["keywords"] = load_keywords(detection.get("keywords", []), path)
+    return rule
 
 
 def rule_matches(rule, text: str) -> bool:
-    if rule["use_regex"]:
-        results = (p is not None and p.search(text) is not None for p in rule["patterns"])
-    else:
-        results = (p in text for p in rule["patterns"])
-    return all(results) if rule["require_all"] else any(results)
+    if "groups" in rule:
+        return evaluate_condition(rule["condition"], rule["groups"], text)
+    return keywords_match(rule["keywords"], text)
 
 
 def event_text(row):

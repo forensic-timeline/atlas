@@ -1,0 +1,44 @@
+title: HTTP Request with Suspicious User Agent
+id: 3e7df0a1-58d8-4d15-bd21-6a9a9b98dffe
+status: test
+description: Detects HTTP requests with suspicious user agent.
+author: Converted based on sample event
+tags:
+  - recon
+  - bruteforce
+  - keyword-detection
+logsource:
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  # scripted / tool user agent (stops before an appended [DECODED: ...] payload)
+  keywords:
+    '|re':
+      - '(?i)user_agent: [^\[]*(python|perl|postman|curl|go-http-client|java|shell|httpclient|hydra)'
+  condition: keywords
+
+falsepositives:
+  - Legitimate user authentication
+  - Routine CMS administration activity
+level: medium
+category: Web Application Attack
+high_level_event:
+  type: HTTP Request with Suspicious User Agent
+  description: "HTTP Request with Suspicious User Agent: {keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} (code {keys[Response_Code]}, user agent {keys[User_Agent]})"
+  keys:
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "HTTP Request with Suspicious User Agent found in {evidence}"

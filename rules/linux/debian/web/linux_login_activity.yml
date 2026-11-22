@@ -1,0 +1,47 @@
+title: User Login Activity in Server
+id: 4f2b8e63-9eed-4e1e-9b12-2f6f5ad4ca21
+status: test
+description: Detects user login activity in server, which may indicate interactive access or privilege escalation activity.
+author: Converted based on sample event
+tags:
+  - systemd
+  - privilege-escalation
+  - session
+  - keyword-detection
+
+logsource:
+  category: sshd
+  product: linux
+  os:
+    - debian
+    - ubuntu
+    - kali
+
+detection:
+  keywords:
+    - 'Accepted password'
+    - 'Accepted publickey'
+    - 'New session'
+  condition: keywords
+
+falsepositives:
+  - Expected user logins
+  - Legitimate session creation during maintenance
+level: medium
+category: Authentication
+high_level_event:
+  type: User Login Activity in Server
+  description: "User '{keys[Target_User]}' logged in ({keys[Login_Method]}) from {keys[Source_IP]}:{keys[Source_Port]} via {keys[Service]}"
+  keys:
+    - name: Target_User
+      source: extract_login_user
+    - name: Login_Method
+      source: extract_login_method
+    - name: Source_IP
+      source: extract_auth_source_ip
+    - name: Source_Port
+      source: extract_auth_source_port
+    - name: Service
+      source: extract_auth_service
+reasoning:
+  description: "User Login Activity in Server found in {evidence}"
