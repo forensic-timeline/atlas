@@ -1,2 +1,0 @@
-datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
-2022-01-18T13:14:50.000000+00:00,Content Modification Time,LOG,Log File,[sudo] jwilkinson : TTY=pts/1 ; PWD=/var/www/intranet.hallbrown.wilson.com/wp-content/uploads/2022/02 ; USER=root ; COMMAND=/sbin/iptables -L,text/syslog_traditional,OS:/mnt/d/0experiment/1-1-plaso-sec/data-p-ait-v2-wilson/evidences/auth.log,-

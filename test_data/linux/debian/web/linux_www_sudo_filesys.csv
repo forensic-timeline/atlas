@@ -1,2 +1,0 @@
-datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
-2025-04-12T12:17:16.349093+00:00,Content Modification Time,LOG,Log File,[sudo] kenny : TTY=pts/1 ; PWD=/ ; USER=root ; COMMAND=/usr/bin/chmod 644 /var/www/html/test-shell.php,text/syslog,GZIP:/var/log/auth.log.3.gz,-

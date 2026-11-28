@@ -1,3 +1,0 @@
-datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
-2025-05-26T03:10:00.100000+00:00,Content Modification Time,LOG,Log File,[userdel  pid: 12001] delete user 'testuser',text/syslog,EXT:/var/log/auth.log,-
-2025-05-26T03:10:00.100200+00:00,Content Modification Time,LOG,Systemd journal,kuncen [userdel  pid: 12001] removed shadow group 'testuser' owned by 'testuser',systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system.journal,-

