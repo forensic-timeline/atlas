@@ -1,0 +1,40 @@
+title: Linux Cron Job Run
+id: 89959cd3-4278-4564-b47f-6ef916589cef
+status: experimental
+description: Detects scheduled commands run by cron, as recorded by Plaso from syslog ("Cron ran:"), normal system activity
+references:
+  - https://man7.org/linux/man-pages/man8/cron.8.html
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/syslog.py
+tags:
+  - linux
+  - scheduled_task
+author: yasirutomo
+date: 2026/12/07
+modified: 2026/12/07
+logsource:
+  product: linux
+  service:
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - 'Cron ran: .+ for user: \S+ pid: \d+'
+  condition: keywords
+level: informational
+category: Scheduled Task
+high_level_event:
+  type: Cron Job Run
+  description: "Cron ran '{keys[Command]}' as user '{keys[Run_As_User]}' (pid {keys[PID]})"
+  keys:
+    - name: Command
+      source: extract_cron_ran_command
+    - name: Run_As_User
+      source: extract_cron_ran_user
+    - name: PID
+      source: extract_cron_ran_pid
+reasoning:
+  description: "Cron job run found in {evidence}"

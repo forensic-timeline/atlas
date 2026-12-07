@@ -1,0 +1,43 @@
+title: Linux Cron Job Session
+id: eb7f7978-9a4f-4f0d-b8c7-1f4afde664f4
+status: experimental
+description: Detects PAM sessions opened and closed by cron when it runs a scheduled job (normal system activity)
+references:
+  - https://man7.org/linux/man-pages/man8/pam_unix.8.html
+  - https://man7.org/linux/man-pages/man8/cron.8.html
+tags:
+  - linux
+  - session_management
+  - scheduled_task
+author: yasirutomo
+date: 2026/12/07
+modified: 2026/12/07
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - 'pam_unix\(cron:session\): session (opened|closed) for user'
+  condition: keywords
+level: informational
+category: Session Management
+high_level_event:
+  type: Cron Job Session
+  description: "Cron session {keys[Session_Action]} for user '{keys[Target_User]}' (cron pid {keys[Cron_PID]})"
+  keys:
+    - name: Target_User
+      source: extract_cron_session_user
+    - name: Session_Action
+      source: extract_cron_session_action
+    - name: Cron_PID
+      source: extract_cron_pid
+reasoning:
+  description: "Cron job session found in {evidence}"

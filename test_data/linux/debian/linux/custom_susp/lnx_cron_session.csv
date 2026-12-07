@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-21T00:09:01.000000+00:00,Content Modification Time,LOG,Log File,[CRON  pid: 10125] pam_unix(cron:session): session closed for user root,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\auth.log.1,-
+2025-04-02T15:15:01.254513+00:00,Content Modification Time,LOG,Systemd journal,kuncen [CRON  pid: 1748] pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0),systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal,-

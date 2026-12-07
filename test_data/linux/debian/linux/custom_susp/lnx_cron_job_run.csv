@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-21T00:09:01.000000+00:00,Content Modification Time,LOG,Cron log,Cron ran: [ -x /usr/lib/php/sessionclean ] && if [ ! -d /run/systemd/system ]; then /usr/lib/php/sessionclean; fi for user: root pid: 10126,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.4,-
+2025-04-02T15:15:01.257845+00:00,Content Modification Time,LOG,Cron log,Cron ran: command -v debian-sa1 > /dev/null && debian-sa1 1 1 for user: root pid: 1749,text/syslog,GZIP:/var/log/syslog.4.gz,-
