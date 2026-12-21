@@ -1,0 +1,46 @@
+title: Linux DNS Resolver Start
+id: 5bc2afb7-1414-4d5d-84c0-68d0768764a0
+status: experimental
+description: Detects the configuration printed by systemd-resolved when it starts, the DNSSEC trust anchors (root DS records and the private domains that are not validated) and the host name used for local name resolution (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/resolve/resolved-dns-trust-anchor.c
+  - https://github.com/systemd/systemd/blob/v237/src/resolve/resolved-manager.c
+  - https://www.freedesktop.org/software/systemd/man/latest/dnssec-trust-anchors.d.html
+tags:
+  - linux
+  - network
+  - dns
+  - systemd
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # resolved-dns-trust-anchor.c: "Positive Trust Anchors:", each anchor via dns_resource_record_to_string
+      # (". IN DS ..."), "Negative trust anchors: %s"; resolved-manager.c: "Using system hostname '%s'."
+      - "\\[systemd-resolved\\s+pid: \\d+\\] (\\. IN DS \\d+|Positive Trust Anchors:|Negative trust anchors: |Using system hostname ')"
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: DNS Resolver Start
+  description: "systemd-resolved (pid {keys[Resolved_PID]}): {keys[Item]} {keys[Detail]}"
+  keys:
+    - name: Item
+      source: extract_resolved_startup_item
+    - name: Detail
+      source: extract_resolved_startup_detail
+    - name: Resolved_PID
+      source: extract_resolved_startup_pid
+reasoning:
+  description: "DNS resolver start found in {evidence}"

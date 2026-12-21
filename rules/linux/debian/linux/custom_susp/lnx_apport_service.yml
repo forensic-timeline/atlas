@@ -1,0 +1,50 @@
+title: Linux Apport Service Start and Stop
+id: 967c80d3-cead-4b85-89b8-c7dfbda7196b
+status: experimental
+description: 'Detects the Ubuntu apport crash report service (automatic crash report generation) being started or stopped, by its SysV init script or by systemd, either as apport.service or as the unit systemd makes for the init script ("LSB: automatic crash report generation") (normal system activity)'
+references:
+  - https://raw.githubusercontent.com/canonical/apport/main/etc/init.d/apport
+  - https://raw.githubusercontent.com/canonical/apport/main/data/systemd/apport.service
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - system_maintenance
+  - service
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # init script: log_daemon_msg "Starting|Stopping $DESC:" "$NAME", then log_end_msg ("...done.")
+      - '\[apport\s+pid: \d+\] (\* (Starting|Stopping) automatic crash report generation: apport|\.\.\.done\.)'
+      # systemd, newer: "Starting|Finished|Stopping|Stopped apport.service - automatic crash report generation"
+      # systemd, older (unit made for the init script, "LSB: <Short-Description>"):
+      #   "Starting|Started|Stopping|Stopped LSB: automatic crash report generation"
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished|Stopping|Stopped) (apport\.service - |LSB: )automatic crash report generation\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Apport Service Start and Stop
+  description: "{keys[Process]} (pid {keys[PID]}) {keys[Action]}: automatic crash report generation"
+  keys:
+    - name: Process
+      source: extract_apport_process
+    - name: Action
+      source: extract_apport_action
+    - name: PID
+      source: extract_apport_pid
+    - name: Unit_Name
+      source: extract_systemd_unit_name
+reasoning:
+  description: "Apport service start or stop found in {evidence}"

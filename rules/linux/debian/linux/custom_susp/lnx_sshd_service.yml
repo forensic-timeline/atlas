@@ -1,0 +1,51 @@
+title: Linux SSH Server Start and Stop
+id: 865f25c7-4f7d-40f8-a62b-ebfa5075f930
+status: experimental
+description: Detects the OpenSSH server being started or stopped by systemd (ssh.service, "OpenBSD Secure Shell server") and sshd starting to accept connections on an address and port (normal system activity)
+references:
+  - https://github.com/openssh/openssh-portable/blob/master/sshd.c
+  - https://man.openbsd.org/sshd_config#ListenAddress
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - service
+  - ssh
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # sshd.c listen_on_addrs(): logit("Server listening on %s port %s%s%s.", ...)
+      - '\[sshd\s+pid: \d+\] Server listening on \S+ port \d+'
+      # systemd, older format: ssh.service Description=OpenBSD Secure Shell server
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Stopping|Stopped) OpenBSD Secure Shell server\.'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: SSH Server Start and Stop
+  description: "SSH server: {keys[Process]} (pid {keys[PID]}) {keys[Action]}"
+  keys:
+    - name: Process
+      source: extract_ssh_server_process
+    - name: Action
+      source: extract_ssh_server_action
+    - name: PID
+      source: extract_ssh_server_pid
+    - name: Listen_Address
+      source: extract_sshd_listen_address
+    - name: Listen_Port
+      source: extract_sshd_listen_port
+reasoning:
+  description: "SSH server start, stop or listening found in {evidence}"

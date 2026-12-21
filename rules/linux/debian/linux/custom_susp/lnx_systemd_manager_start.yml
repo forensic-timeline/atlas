@@ -1,0 +1,48 @@
+title: Linux systemd Manager Start
+id: 96e0c1b2-d85a-413c-ae89-038f63d6d7d9
+status: experimental
+description: Detects the systemd manager (PID 1) starting at boot or re-executing itself (systemctl daemon-reexec, e.g. after a systemd package upgrade), with its version banner and the detected virtualization and architecture (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/core/main.c
+  - https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
+  - https://github.com/torvalds/linux/blob/v4.15/include/linux/ratelimit.h
+tags:
+  - linux
+  - system_maintenance
+  - systemd
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+    - kern.log
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # main.c: log_notice("Reexecuting."), PACKAGE_STRING " running in %ssystem mode", "Detected virtualization %s.",
+      # "Detected architecture %s."; written as "[systemd  pid: 1] ..." or via the kernel log "systemd[1]: ..."
+      - '(systemd\[\d+\]:|\[systemd\s+pid: \d+\]) (Reexecuting\.|systemd \S+ running in system mode|Detected (virtualization|architecture) \S+\.)'
+      # kernel ratelimit of the systemd lines written to /dev/kmsg
+      - '\] systemd: \d+ output lines suppressed due to ratelimiting'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: systemd Manager Start
+  description: "systemd: {keys[Action]} {keys[Detail]}"
+  keys:
+    - name: Action
+      source: extract_systemd_manager_action
+    - name: Detail
+      source: extract_systemd_manager_detail
+    - name: Systemd_PID
+      source: extract_systemd_manager_pid
+reasoning:
+  description: "systemd manager start found in {evidence}"

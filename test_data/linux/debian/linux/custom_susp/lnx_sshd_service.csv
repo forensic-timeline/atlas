@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-15T06:28:43.000000+00:00,Content Modification Time,LOG,Log File,[sshd  pid: 4257] Server listening on 0.0.0.0 port 22.,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\auth.log.1,-
+2025-05-26T03:03:52.281882+00:00,Content Modification Time,LOG,Systemd journal,kuncen [sshd  pid: 10767] Server listening on :: port 22.,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system.journal,-

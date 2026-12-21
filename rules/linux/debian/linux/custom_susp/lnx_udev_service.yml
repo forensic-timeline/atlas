@@ -1,0 +1,44 @@
+title: Linux udev Device Manager Start and Stop
+id: 7225a665-083d-4f59-8117-4e64fae110db
+status: experimental
+description: Detects systemd starting or stopping systemd-udevd.service (udev Kernel Device Manager), which handles kernel device events (normal system activity)
+references:
+  - https://raw.githubusercontent.com/systemd/systemd/v245/units/systemd-udevd.service.in
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd-udevd.service.html
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - system_maintenance
+  - service
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # Description=udev Kernel Device Manager (systemd-udevd.service in older systemd, e.g. v245)
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Stopping|Stopped) udev Kernel Device Manager\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: udev Device Manager Start and Stop
+  description: "systemd (pid {keys[Systemd_PID]}) {keys[Action]} '{keys[Unit_Description]}'"
+  keys:
+    - name: Unit_Description
+      source: extract_systemd_unit
+    - name: Action
+      source: extract_systemd_action
+    - name: Systemd_PID
+      source: extract_systemd_pid
+reasoning:
+  description: "udev device manager start or stop found in {evidence}"

@@ -1,0 +1,55 @@
+title: Linux Journal Service Start and Stop
+id: 507d4883-846f-48b7-a5ce-c55f0c95ccd2
+status: experimental
+description: Detects systemd-journald.service (Journal Service) being started or stopped by systemd, at boot, at shutdown or when systemd re-executes itself, journald receiving the stop signal, and systemd-journal-flush.service moving the journal from /run to /var/log/journal after journald starts (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-journald.service.in
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-journal-flush.service.in
+  - https://github.com/systemd/systemd/blob/v237/src/basic/log.c
+  - https://github.com/systemd/systemd/blob/v237/src/journal/journald-server.c
+tags:
+  - linux
+  - system_maintenance
+  - systemd
+  - logging
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+    - kern.log
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # systemd-journald.service Description=Journal Service, older and newer ("systemd-journald.service - ") format
+      - '(systemd\[\d+\]:|\[systemd\s+pid: \d+\]) (Starting|Started|Stopping|Stopped) (systemd-journald\.service - )?Journal Service\.'
+      # systemd-journal-flush.service Description=Flush Journal to Persistent Storage (newer format ends with Finished)
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished|Stopping|Stopped) (systemd-journal-flush\.service - )?Flush Journal to Persistent Storage\.'
+      # log.c log_received_signal(): "Received SIG%s from PID %u (%s)." (systemd, or systemd-shutdow(n) at shutdown)
+      - '(systemd-journald\[\d+\]:|\[systemd-journald\s+pid: \d+\]) Received SIGTERM from PID \d+ \((systemd|systemd-shutdow)\)\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Journal Service Start and Stop
+  description: "{keys[Process]} (pid {keys[PID]}) {keys[Action]} {keys[Unit_Description]}{keys[Signal_Sender]}"
+  keys:
+    - name: Process
+      source: extract_journald_process
+    - name: Action
+      source: extract_journald_action
+    - name: Unit_Description
+      source: extract_journald_unit
+    - name: Signal_Sender
+      source: extract_journald_signal_sender
+    - name: PID
+      source: extract_journald_pid
+reasoning:
+  description: "Journal service start or stop found in {evidence}"

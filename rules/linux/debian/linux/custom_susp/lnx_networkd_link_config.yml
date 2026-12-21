@@ -1,0 +1,56 @@
+title: Linux Network Interface Configuration
+id: 0eed36a7-c02d-4b3f-9112-45f5bb114876
+status: experimental
+description: Detects systemd-networkd configuring the network interfaces (links found, interface configured, IPv4 address and gateway received by DHCP, IPv6 link-local address) and systemd-hostnamed changing the host name, e.g. to the name given by DHCP (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/network/networkd.c
+  - https://github.com/systemd/systemd/blob/v237/src/network/networkd-link.c
+  - https://github.com/systemd/systemd/blob/v237/src/network/networkd-dhcp4.c
+  - https://github.com/systemd/systemd/blob/v237/src/hostname/hostnamed.c
+tags:
+  - linux
+  - network
+  - systemd
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # networkd.c "Enumeration completed"; networkd-link.c "Configured", "Gained IPv6LL",
+      # "IPv6 successfully %sd" (enabled); networkd-dhcp4.c "DHCPv4 address %u.%u.%u.%u/%u via %u.%u.%u.%u"
+      - '\[systemd-networkd\s+pid: \d+\] (Enumeration completed|\S+: (Configured|Gained IPv6LL|IPv6 successfully enabled|DHCPv4 address \S+))'
+      # hostnamed.c "Changed host name to '%s'"
+      - "\\[systemd-hostnamed\\s+pid: \\d+\\] Changed host name to '"
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: Network Interface Configuration
+  description: "{keys[Process]} (pid {keys[PID]}): {keys[Interface]} {keys[Event]} {keys[IP_Address]} {keys[Gateway]} {keys[Host_Name]}"
+  keys:
+    - name: Process
+      source: extract_networkd_process
+    - name: Event
+      source: extract_networkd_event
+    - name: Interface
+      source: extract_networkd_interface
+    - name: IP_Address
+      source: extract_networkd_ip_address
+    - name: Gateway
+      source: extract_networkd_gateway
+    - name: Host_Name
+      source: extract_networkd_host_name
+    - name: PID
+      source: extract_networkd_pid
+reasoning:
+  description: "Network interface configuration found in {evidence}"

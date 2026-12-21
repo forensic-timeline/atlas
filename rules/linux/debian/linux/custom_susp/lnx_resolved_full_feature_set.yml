@@ -1,0 +1,43 @@
+title: Linux DNS Resolver Full Feature Set Resumed
+id: 012a16e4-a99c-40ee-bfa2-c05e42944a59
+status: experimental
+description: Detects systemd-resolved going back to the full DNS feature set for a DNS server after a grace period (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/main/src/resolve/resolved-dns-server.c
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html
+tags:
+  - linux
+  - network
+  - dns
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # source: log_info("Grace period over, resuming full feature set (%s) for DNS server %s.")
+      - '\[systemd-resolved\s+pid: \d+\] Grace period over\W+resuming full feature set'
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: DNS Resolver Full Feature Set Resumed
+  description: "systemd-resolved (pid {keys[Resolved_PID]}) resumed feature set {keys[Feature_Set]} for DNS server {keys[DNS_Server]}"
+  keys:
+    - name: DNS_Server
+      source: extract_resolved_dns_server
+    - name: Feature_Set
+      source: extract_resolved_feature_set
+    - name: Resolved_PID
+      source: extract_resolved_pid
+reasoning:
+  description: "DNS resolver feature set change found in {evidence}"

@@ -1,0 +1,53 @@
+title: Linux D-Bus Service Activation
+id: e26d0ac8-2356-4235-9541-6f7545cbf233
+status: experimental
+description: Detects dbus-daemon starting a D-Bus service on demand (activation, often through systemd) because a program asked for it, and the service becoming available (normal system activity)
+references:
+  - https://sources.debian.org/src/dbus/1.16.6-2/bus/activation.c
+  - https://dbus.freedesktop.org/doc/dbus-daemon.1.html
+tags:
+  - linux
+  - service
+  - dbus
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # activation.c: "Activating via systemd: service name=...", "Activating systemd to hand-off: service name=...",
+      # "Activating service name=...", "Successfully activated service '%s'"
+      # failures ("Failed to activate service", "Activation via systemd failed") are not matched
+      - "\\[dbus-daemon\\s+pid: \\d+\\] \\[(system|session [^\\]]*)\\] (Activating via systemd: service name='|Activating systemd to hand-off: service name='|Activating service name='|Successfully activated service ')"
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: D-Bus Service Activation
+  description: "dbus-daemon (pid {keys[DBus_PID]}, {keys[Bus]} bus) {keys[Action]} '{keys[Service_Name]}'"
+  keys:
+    - name: Service_Name
+      source: extract_dbus_service_name
+    - name: Action
+      source: extract_dbus_activation_action
+    - name: Unit
+      source: extract_dbus_unit
+    - name: Requester_Command
+      source: extract_dbus_requester_command
+    - name: Requester_UID
+      source: extract_dbus_requester_uid
+    - name: Bus
+      source: extract_dbus_bus
+    - name: DBus_PID
+      source: extract_dbus_pid
+reasoning:
+  description: "D-Bus service activation found in {evidence}"

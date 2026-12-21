@@ -1,0 +1,42 @@
+title: Linux PHP Session Cleanup
+id: 095db886-f06c-4568-b6ce-b416241c350f
+status: experimental
+description: Detects systemd starting (Starting / Started) the Debian phpsessionclean.service, which removes expired PHP session files every 30 minutes (normal system activity)
+references:
+  - https://sources.debian.org/src/php-defaults/108/debian/php-common.phpsessionclean.service
+  - https://sources.debian.org/src/php-defaults/108/debian/php-common.phpsessionclean.timer
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - '\[systemd\s+pid: \d+\] (Started Clean php session files\.|Starting Clean php session files\.\.\.)'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: PHP Session Cleanup
+  description: "systemd (pid {keys[Systemd_PID]}) {keys[Action]} '{keys[Unit_Description]}'"
+  keys:
+    - name: Unit_Description
+      source: extract_systemd_unit
+    - name: Action
+      source: extract_systemd_action
+    - name: Systemd_PID
+      source: extract_systemd_pid
+reasoning:
+  description: "PHP session cleanup found in {evidence}"

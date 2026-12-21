@@ -1,0 +1,51 @@
+title: Linux Daily APT Activity
+id: 1d8163b0-4a48-404b-8283-383830ae3a4d
+status: experimental
+description: Detects systemd running the APT daily services, apt-daily.service (download package lists and updates) and apt-daily-upgrade.service (install upgrades and clean up) (normal system activity)
+references:
+  - https://sources.debian.org/src/apt/3.3.9/debian/apt-daily.service
+  - https://sources.debian.org/src/apt/3.3.9/debian/apt-daily-upgrade.service
+  - https://sources.debian.org/src/apt/3.3.9/debian/apt-daily.timer
+  - https://sources.debian.org/src/apt/3.3.9/debian/apt-daily-upgrade.timer
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+  - package_management
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # older systemd: "Starting Daily apt ... activities..." / "Started Daily apt ... activities."
+      # newer systemd: "Starting apt-daily[-upgrade].service - Daily apt ... activities..." / "Finished ..."
+      # the apt-daily*.timer lines are not matched
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished) (apt-daily(-upgrade)?\.service - )?Daily apt (upgrade and clean|download) activities\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Daily APT Activity
+  description: "systemd (pid {keys[Systemd_PID]}) {keys[Action]} '{keys[Unit_Description]}'"
+  keys:
+    - name: Unit_Description
+      source: extract_systemd_unit
+    - name: Unit_Name
+      source: extract_systemd_unit_name
+    - name: Action
+      source: extract_systemd_action
+    - name: Systemd_PID
+      source: extract_systemd_pid
+reasoning:
+  description: "Daily APT activity found in {evidence}"

@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-15T06:24:31.000000+00:00,Content Modification Time,LOG,Log File,[dbus-daemon  pid: 898] [system] Reloaded configuration,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.5,-
+2025-04-02T17:01:17.476521+00:00,Content Modification Time,LOG,Log File,[dbus-daemon  pid: 1019] message repeated 13 times: [ [system] Reloaded configuration],text/syslog,GZIP:/var/log/syslog.4.gz,-

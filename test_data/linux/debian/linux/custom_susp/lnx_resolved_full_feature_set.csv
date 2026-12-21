@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-21T00:52:54.000000+00:00,Content Modification Time,LOG,Log File,[systemd-resolved  pid: 743] Grace period over  resuming full feature set (UDP+EDNS0) for DNS server 10.143.0.1.,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.4,-
+2025-04-02T17:01:17.809700+00:00,Content Modification Time,LOG,Systemd journal,kuncen [systemd-resolved  pid: 641] Grace period over  resuming full feature set (UDP+EDNS0) for DNS server 172.16.168.2.,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal,-

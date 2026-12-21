@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-15T06:28:52.000000+00:00,Content Modification Time,LOG,Log File,[kernel] [80980.628684] systemd[1]: Stopping Journal Service...,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.5,-
+2025-04-02T17:28:59.398530+00:00,Content Modification Time,LOG,Systemd journal,kuncen [systemd  pid: 1] Started systemd-journald.service - Journal Service.,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal,-

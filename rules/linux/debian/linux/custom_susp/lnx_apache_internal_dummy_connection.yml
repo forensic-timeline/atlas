@@ -1,0 +1,48 @@
+title: Linux Apache Internal Dummy Connection
+id: 1eba2db6-eb89-4003-a73c-b298134da8e9
+status: experimental
+description: Detects the "OPTIONS *" request that the Apache parent process sends to itself over the loopback address to wake up idle child processes, e.g. when it reduces the number of spare processes or on a graceful restart (normal system activity). The same request from another address is not matched.
+references:
+  - https://github.com/apache/httpd/blob/2.4.x/server/mpm_unix.c
+  - https://cwiki.apache.org/confluence/display/HTTPD/InternalDummyConnection
+tags:
+  - linux
+  - web
+  - apache
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - apache
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # mpm_unix.c dummy_connection(): "OPTIONS * HTTP/1.0\r\nUser-Agent: " ap_get_server_description()
+      # " (internal dummy connection)", sent to the loopback address when Apache listens on a wildcard address
+      - 'http_request: OPTIONS \* HTTP/1\.0 from: (::1|127\.0\.0\.1) code: \d+ user_agent: Apache\S* .*?\(internal dummy connection\)'
+  condition: keywords
+level: informational
+category: Web Server
+high_level_event:
+  type: Apache Internal Dummy Connection
+  description: "Apache ({keys[Server]}) internal dummy connection from {keys[Source_IP]}, code {keys[Response_Code]}"
+  keys:
+    - name: Server
+      source: extract_apache_dummy_server
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: Response_Code
+      source: extract_webshell_response_code
+reasoning:
+  description: "Apache internal dummy connection found in {evidence}"

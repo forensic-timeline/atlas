@@ -1,0 +1,44 @@
+title: Linux D-Bus Configuration Reload
+id: 425ee607-925f-46df-a946-9fae6839df1e
+status: experimental
+description: Detects dbus-daemon reloading its configuration on the system or a session bus, usually after packages that ship D-Bus policy files are installed or upgraded (normal system activity)
+references:
+  - https://sources.debian.org/src/dbus/1.16.6-2/bus/bus.c
+  - https://dbus.freedesktop.org/doc/dbus-daemon.1.html
+tags:
+  - linux
+  - system_maintenance
+  - dbus
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # bus.c bus_context_reload_config(): "Reloaded configuration", prefix "[system] " or "[session uid=N pid=N] "
+      # also the rsyslog summary "message repeated N times: [ ... ]"
+      - '\[dbus-daemon\s+pid: \d+\] (message repeated \d+ times: \[ )?\[(system|session [^\]]*)\] Reloaded configuration'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: D-Bus Configuration Reload
+  description: "dbus-daemon (pid {keys[DBus_PID]}) reloaded the configuration of the {keys[Bus]} bus ({keys[Repeat_Count]} time(s))"
+  keys:
+    - name: Bus
+      source: extract_dbus_bus
+    - name: Repeat_Count
+      source: extract_dbus_repeat_count
+    - name: DBus_PID
+      source: extract_dbus_pid
+reasoning:
+  description: "D-Bus configuration reload found in {evidence}"

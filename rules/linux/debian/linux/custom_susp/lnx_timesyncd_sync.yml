@@ -1,0 +1,48 @@
+title: Linux Time Synchronization
+id: 2b338a0e-f05d-4b4f-916f-a6db8b0e3fd6
+status: experimental
+description: Detects systemd-timesyncd synchronizing the system clock with an NTP time server, and trying again after the network configuration changed (normal system activity; a clock change can shift later timestamps)
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/timesync/timesyncd-manager.c
+  - https://github.com/systemd/systemd/blob/v255/src/timesync/timesyncd-manager.c
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd-timesyncd.service.html
+tags:
+  - linux
+  - time
+  - systemd
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # v237 "Synchronized to time server %s (%s).", v255 "Contacted time server %s (%s).",
+      # "Network configuration changed, trying to establish connection." (comma shown as two spaces)
+      # "Timed out waiting for reply" and "No network connectivity" are not matched
+      - '\[systemd-timesyncd\s+pid: \d+\] (Synchronized to time server|Contacted time server|Network configuration changed\W+trying to establish connection)'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Time Synchronization
+  description: "systemd-timesyncd (pid {keys[Timesyncd_PID]}): {keys[Action]} {keys[Time_Server]} {keys[Server_Name]}"
+  keys:
+    - name: Action
+      source: extract_timesyncd_action
+    - name: Time_Server
+      source: extract_timesyncd_server
+    - name: Server_Name
+      source: extract_timesyncd_server_name
+    - name: Timesyncd_PID
+      source: extract_timesyncd_pid
+reasoning:
+  description: "Time synchronization found in {evidence}"

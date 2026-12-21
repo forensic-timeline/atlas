@@ -1,0 +1,49 @@
+title: Linux systemd Network Services Start and Stop
+id: c8ad306f-c491-46e8-bc0e-1b87f405ae08
+status: experimental
+description: Detects systemd starting or stopping its network daemons systemd-resolved (Network Name Resolution), systemd-networkd (Network Service) and systemd-timesyncd (Network Time Synchronization), at boot, at shutdown or when they are restarted after a systemd package upgrade (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-resolved.service.in
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-networkd.service.in
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-timesyncd.service.in
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+tags:
+  - linux
+  - service
+  - systemd
+  - network
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/21
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # Description= of systemd-resolved, systemd-networkd and systemd-timesyncd.service,
+      # older format and newer "<unit>.service - <Description>" format
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Stopping|Stopped) (systemd-(resolved|networkd|timesyncd)\.service - )?Network (Name Resolution|Service|Time Synchronization)\.'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: systemd Network Services Start and Stop
+  description: "systemd (pid {keys[Systemd_PID]}) {keys[Action]} {keys[Unit_Name]} ({keys[Unit_Description]})"
+  keys:
+    - name: Unit_Description
+      source: extract_systemd_unit
+    - name: Unit_Name
+      source: extract_systemd_network_unit
+    - name: Action
+      source: extract_systemd_action
+    - name: Systemd_PID
+      source: extract_systemd_pid
+reasoning:
+  description: "systemd network service start or stop found in {evidence}"
