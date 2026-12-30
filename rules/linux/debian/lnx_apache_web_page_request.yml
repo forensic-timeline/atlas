@@ -1,7 +1,7 @@
 title: Linux Apache Web Page Request
 id: 859771d1-830c-4d7d-844f-344cd2979b6b
 status: experimental
-description: Detects successful GET or POST requests in the Apache access log made by a common web browser (Chrome, headless Chrome or Firefox), i.e. a user browsing the web site, its pages, static files and AJAX calls (normal activity). Also detects the requests a WordPress site sends to itself, limited to its home page and its scheduler wp-cron.php. For browsers, requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and decoded payloads are not matched, and neither are other user agents (tools, scanners, bots).
+description: Detects successful GET or POST requests in the Apache access log made by a common web browser (Chrome, headless Chrome or Firefox), i.e. a user browsing the web site, its pages, static files and AJAX calls (normal activity). Also detects the requests a WordPress site sends to itself, limited to its home page and its scheduler wp-cron.php. For browsers, requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and readable decoded payloads are not matched, and neither are other user agents (tools, scanners, bots).
 references:
   - https://httpd.apache.org/docs/2.4/logs.html#accesslog
   - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
@@ -29,19 +29,21 @@ detection:
   keywords_group_1:
     '|re':
       - 'http_request: (GET|POST) \S+ HTTP/1\.[01] from: \S+ code: [23]\d\d '
-  # user agent: exactly a Chrome, headless Chrome or Firefox browser (nothing appended, e.g. Edg/, OPR/, bots)
+  # user agent: exactly a Chrome, headless Chrome or Firefox browser (nothing appended, e.g. Edg/, OPR/, bots),
+  # a [DECODED: ...] suffix of sigmadft -d may follow, see keywords_group_3
   keywords_group_2:
     '|re':
-      - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) (Headless)?Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (?=[A-Z]+-)'
-      - 'user_agent: Mozilla/5\.0 \([^)]*rv:[\d.]+\) Gecko/20100101 Firefox/[\d.]+ (?=[A-Z]+-)'
+      - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) (Headless)?Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
+      - 'user_agent: Mozilla/5\.0 \([^)]*rv:[\d.]+\) Gecko/20100101 Firefox/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
   # excluded: PHP file in the upload folder (uploaded web shell), web shell parameter, path traversal,
-  # script or SQL injection strings, payload decoded by sigmadft -d
+  # script or SQL injection strings, readable payload decoded by sigmadft -d. A decoded text with control or
+  # broken characters is not a payload but a value that only looks like base64 (e.g. ?ver=<md5>), so it is accepted
   keywords_group_3:
     '|re':
       - '/wp-content/uploads/\S*\.ph(p\d?|tml)'
       - 'wp_meta='
       - '(?i)(\.\./|\.\.%2f|%2e%2e|<script|%3cscript|union(\s|\+|%20)+(all(\s|\+|%20)+)?select|/etc/passwd)'
-      - '\[DECODED: '
+      - '\[DECODED: [^\x00-\x08\x0e-\x1f\x7f\ufffd]*\] [A-Z]+-'
   # WordPress calling its own site: only GET / and POST /wp-cron.php (doing_wp_cron = Unix timestamp), because
   # web shells also use a WordPress user agent (e.g. POST /1.php). The timestamp can look like base64 to
   # sigmadft -d, so a [DECODED: ...] suffix is accepted here

@@ -9,7 +9,7 @@ tags:
   - microsoft
 author: Jony Patterson, Hudan Studiawan, Java Kanaya Prada
 date: 2024/10/14
-modified: 2025/02/04
+modified: 2026/12/30
 logsource:
   product: 
     - firefox
@@ -23,11 +23,11 @@ logsource:
     - kali
 detection:
   keywords:
-    '|all':
-      - "WEBHIST"
-      - "https"
-      - "www"
-      - "bing.com/search?q="
+    # The visited URL itself must be a Bing search (it directly follows the source
+    # "WEBHIST" in the matched text), so a page merely visited *from* a search is not
+    # counted. q= can follow other parameters, e.g. /search?form=&q=... in Edge.
+    '|all|re':
+      - '-WEBHIST https?://(www\.)?bing\.com/search\?(\S*&)?q=[^&\s]'
   condition: keywords
 level: informational
 category: Web

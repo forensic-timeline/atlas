@@ -6,7 +6,7 @@ tags:
   - 
 author: Java Kanaya Prada
 date: 2024/10/14
-modified: 2025/02/04
+modified: 2026/12/30
 logsource:
   product: 
     - firefox
@@ -19,12 +19,25 @@ logsource:
     - ubuntu
     - kali
 detection:
-  keywords:
+  # a browser artifact with a www. address
+  keywords_group_1:
     '|all|re':
       - 'WEBHIST'
       - 'https?:\/\/' 
       - 'www.'
-  condition: keywords
+  # a visit in the browser history, also without www., e.g. https://login.live.com/
+  keywords_group_2:
+    '|re':
+      - 'Last Visited Time-WEBHIST https?://\S+ .*-sqlite/(chrome_\d+|firefox)_history$'
+  # excluded: file downloads (see win_browser_file_download), command parameters of a web shell,
+  # cookies (see lnx_browser_cookie) and cached files (see lnx_browser_cache)
+  keywords_group_3:
+    '|re':
+      - '-WEBHIST https?://.* State: .*Received \d+ of \d+ bytes'
+      - '-WEBHIST https?://\S+[?&]cmd='
+      - '-sqlite/(chrome|firefox)_\d+_cookies$'
+      - '-chrome_cache$'
+  condition: (keywords_group_1 or keywords_group_2) and not keywords_group_3
 level: informational
 category: Web Overview
 high_level_event:
