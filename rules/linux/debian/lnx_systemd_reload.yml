@@ -1,0 +1,43 @@
+title: Linux systemd Configuration Reload
+id: b64db8fa-31d6-45e9-8ead-8526efd1b815
+status: experimental
+description: Detects systemd reloading its configuration and unit files (systemctl daemon-reload), usually after a package is installed or upgraded (normal system activity). The reload of a single service (e.g. Apache) is not matched.
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/core/main.c
+  - https://github.com/systemd/systemd/blob/v255/src/core/main.c
+  - https://github.com/systemd/systemd/blob/v255/src/core/dbus-manager.c
+  - https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
+tags:
+  - linux
+  - system_maintenance
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # main.c: "Reloading." (older systemd) or "Reloading..." (newer systemd),
+      # also the rsyslog summary "message repeated N times: [ Reloading.]"
+      - '\[systemd\s+pid: \d+\] (message repeated \d+ times: \[ )?Reloading\.(\.\.)?\]? '
+      # newer systemd, dbus-manager.c: "Reloading requested from client PID N ('systemctl') (unit ...)...";
+      # main.c: "Reloading finished in N ms."
+      - '\[systemd\s+pid: \d+\] Reloading requested from client PID \d+'
+      - '\[systemd\s+pid: \d+\] Reloading finished in \d+ ms\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: systemd Configuration Reload
+  description: "{keys[Message]}"
+reasoning:
+  description: "systemd configuration reload found in {evidence}"

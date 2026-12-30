@@ -1,0 +1,41 @@
+title: Linux Cleanup of Temporary Directories
+id: 5d3d5966-d3b9-40ed-b486-13ae8bc12f6e
+status: experimental
+description: Detects systemd running systemd-tmpfiles-clean.service, the daily cleanup of old files in temporary directories such as /tmp and /var/tmp (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-tmpfiles-clean.service.in
+  - https://github.com/systemd/systemd/blob/v237/units/systemd-tmpfiles-clean.timer
+  - https://github.com/systemd/systemd/blob/v255/units/systemd-tmpfiles-clean.service
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd-tmpfiles.html
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # older systemd: "Starting Cleanup of Temporary Directories..." / "Started Cleanup of Temporary Directories."
+      # newer systemd: "Starting systemd-tmpfiles-clean.service - Cleanup of ..." / "Finished ..."
+      # the systemd-tmpfiles-clean.timer lines ("Daily Cleanup of ...") are not matched
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished) (systemd-tmpfiles-clean\.service - )?Cleanup of Temporary Directories\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Cleanup of Temporary Directories
+  description: "{keys[Message]}"
+reasoning:
+  description: "Cleanup of temporary directories found in {evidence}"

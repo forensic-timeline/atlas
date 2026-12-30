@@ -1,0 +1,39 @@
+title: Linux OS Prober Scan
+id: 7cc838e9-f8c8-423e-9a0f-adc3235000ff
+status: experimental
+description: Detects os-prober looking for other operating systems on the disk partitions, run by update-grub when the GRUB boot menu is rebuilt, usually after a kernel or GRUB upgrade (normal system activity)
+references:
+  - https://sources.debian.org/src/os-prober/1.81/
+  - https://sources.debian.org/src/os-prober/1.81/os-probes/mounted/x86/
+tags:
+  - linux
+  - system_maintenance
+  - package_management
+  - grub
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # the os-prober and linux-boot-prober programs: "debug: running <script> on <partition>", "debug: os detected by <script>"
+      - '\[(os-prober|linux-boot-prober)(\s+pid: \d+)?\] debug: '
+      # the scripts of the os-prober package, each writes with its own name (20macosx writes as macosx-prober)
+      - '\[(50mounted-tests|10filesystems|40lsb|90linux-distro|05efi|10freedos|10qnx|20microsoft|30utility|70hurd|80minix|83haiku|90solaris|80solaris|10macos6-9|20macosx|macosx-prober|40grub2?|50lilo|40yaboot|90fallback)(\s+pid: \d+)?\] debug: '
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: OS Prober Scan
+  description: "{keys[Message]}"
+reasoning:
+  description: "OS prober scan found in {evidence}"

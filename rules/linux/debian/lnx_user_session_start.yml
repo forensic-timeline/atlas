@@ -1,0 +1,49 @@
+title: Linux User Session Start
+id: 883d3dd6-55aa-4c56-a2d0-d1edb7d8d6e6
+status: experimental
+description: Detects systemd preparing the session of a user who logs in, the user slice, user manager and session scope started by the system manager, and the sockets and targets started by the systemd instance of the user (normal activity). The login itself and the PAM session are not matched, see lnx_session_opened.
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/login/logind-user.c
+  - https://github.com/systemd/systemd/blob/v237/src/login/logind-dbus.c
+  - https://github.com/systemd/systemd/blob/v237/src/core/manager.c
+  - https://github.com/systemd/systemd/blob/v237/units/user@.service.in
+  - https://www.freedesktop.org/software/systemd/man/latest/user@.service.html
+tags:
+  - linux
+  - session_management
+  - login
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # system manager (pid 1); newer systemd writes "<unit> - <description>"
+      - '\[systemd  pid: 1\] Created slice (user-\d+\.slice - )?User Slice of (UID )?\S+\.'
+      - '\[systemd  pid: 1\] Start(ing|ed) (user@\d+\.service - )?User Manager for UID \d+\.'
+      - '\[systemd  pid: 1\] Started (session-\w+\.scope - )?Session \w+ of [uU]ser \S+\.'
+      - '\[systemd  pid: 1\] (Starting|Started|Finished) user-runtime-dir@\d+\.service - User Runtime Directory '
+      # systemd instance of the user (any pid but 1, so the boot of the system is not matched)
+      - '\[systemd  pid: (?!1\])\d+\] Listening on '
+      - '\[systemd  pid: (?!1\])\d+\] Reached target (\w+\.target - )?(Basic System|Default|Main User Target|Paths|Sockets|Timers)\.'
+      - '\[systemd  pid: (?!1\])\d+\] Created slice (\w+\.slice - )?User (Core Session|Application) Slice\.'
+      - '\[systemd  pid: (?!1\])\d+\] (Queued start job for default target|Startup finished in) '
+  condition: keywords
+level: informational
+category: Session Management
+high_level_event:
+  type: User Session Start
+  description: "{keys[Message]}"
+reasoning:
+  description: "User session start found in {evidence}"

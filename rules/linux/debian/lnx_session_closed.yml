@@ -1,0 +1,60 @@
+title: Linux Session Closed
+id: 96f9a6aa-cc5b-4ba4-8284-d575e9b08f59
+status: experimental
+description: Detects the end of a user session, the session closed by PAM (ssh, sudo, su, desktop login), removed by systemd-logind, and the user manager and user slice stopped by systemd when the last session of the user ends, with the sockets and targets of that user manager (normal activity). Cron sessions have their own rule.
+references:
+  - https://github.com/linux-pam/linux-pam/blob/master/modules/pam_unix/pam_unix_sess.c
+  - https://github.com/systemd/systemd/blob/v237/src/login/logind-session.c
+  - https://github.com/systemd/systemd/blob/v237/src/login/logind-user.c
+  - https://github.com/systemd/systemd/blob/v237/src/core/slice.c
+  - https://github.com/systemd/systemd/blob/v237/src/core/unit.c
+  - https://github.com/systemd/systemd/blob/v237/units/user@.service.in
+  - https://github.com/systemd/systemd/blob/v237/units/user/systemd-exit.service.in
+tags:
+  - linux
+  - session_management
+  - logout
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # pam_unix_sess.c: "session closed for user %s" (every service except cron, see lnx_cron_session)
+      - '\[[^\]]*\]+ +(pid: \d+\] |\[\d+\]: )?pam_unix\((?!cron:)[\w-]+:session\): session closed for user \S+'
+      # logind-session.c: "Removed session %s."
+      - '\[systemd-logind  pid: \d+\] Removed session \w+\.'
+      # user@.service and the user slice; newer systemd writes "<unit> - <description>"
+      - '\[systemd  pid: \d+\] Stopp(ing|ed) (user@\d+\.service - )?User Manager for UID \d+\.'
+      - '\[systemd  pid: \d+\] Removed slice (user-\d+\.slice - )?User Slice of (UID )?\S+\.'
+      # unit.c: systemd-exit.service of the user runs "kill -s 58 $MANAGERPID" to end the user manager, and
+      # systemd kills what is left of it; any other killed process is not matched
+      - '\[systemd  pid: \d+\] user@\d+\.service: Killing process \d+ \(kill\) with signal SIGKILL\.'
+      - '\[systemd  pid: 1\] Stopp(ing|ed) user-runtime-dir@\d+\.service - User Runtime Directory '
+      # systemd instance of the user (any pid but 1, so the shutdown of the system is not matched)
+      - '\[systemd  pid: (?!1\])\d+\] Closed '
+      - '\[systemd  pid: (?!1\])\d+\] Stopped target (\w+\.target - )?(Basic System|Default|Main User Target|Paths|Sockets|Timers)\.'
+      - '\[systemd  pid: (?!1\])\d+\] Reached target (\w+\.target - )?(Shutdown|Exit the Session)\.'
+      - '\[systemd  pid: (?!1\])\d+\] Removed slice (\w+\.slice - )?User (Core Session|Application) Slice\.'
+      - '\[systemd  pid: (?!1\])\d+\] (Starting|Started|Finished) (systemd-exit\.service - )?Exit the Session\.'
+      - '\[systemd  pid: (?!1\])\d+\] Activating special unit exit\.target'
+      - '\[systemd  pid: (?!1\])\d+\] Received SIGRTMIN\+24 from PID \d+ \(kill\)\.'
+  condition: keywords
+level: informational
+category: Session Management
+high_level_event:
+  type: Session Closed
+  description: "{keys[Message]}"
+reasoning:
+  description: "Session closed event found in {evidence}"

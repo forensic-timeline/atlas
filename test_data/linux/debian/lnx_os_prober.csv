@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-21T06:32:28.000000+00:00,Content Modification Time,LOG,Log File,[os-prober] debug: running /usr/lib/os-probes/mounted/20microsoft on mounted /dev/vda15,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.4,-
+2022-01-21T06:32:28.000000+00:00,Content Modification Time,LOG,Log File,[20microsoft] debug: /dev/vda15 is a FAT32 partition,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.4,-

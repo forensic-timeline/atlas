@@ -1,0 +1,71 @@
+title: Linux Apache Web Page Request
+id: 859771d1-830c-4d7d-844f-344cd2979b6b
+status: experimental
+description: Detects successful GET or POST requests in the Apache access log made by a common web browser (Chrome, headless Chrome or Firefox), i.e. a user browsing the web site, its pages, static files and AJAX calls (normal activity). Also detects the requests a WordPress site sends to itself, limited to its home page and its scheduler wp-cron.php. For browsers, requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and decoded payloads are not matched, and neither are other user agents (tools, scanners, bots).
+references:
+  - https://httpd.apache.org/docs/2.4/logs.html#accesslog
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/User-Agent
+  - https://developer.wordpress.org/reference/functions/spawn_cron/
+  - https://developer.wordpress.org/reference/classes/wp_http/request/
+tags:
+  - linux
+  - web
+  - apache
+author: yasirutomo
+date: 2026/12/21
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - apache
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  # request: GET or POST answered with 2xx or 3xx
+  keywords_group_1:
+    '|re':
+      - 'http_request: (GET|POST) \S+ HTTP/1\.[01] from: \S+ code: [23]\d\d '
+  # user agent: exactly a Chrome, headless Chrome or Firefox browser (nothing appended, e.g. Edg/, OPR/, bots)
+  keywords_group_2:
+    '|re':
+      - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) (Headless)?Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (?=[A-Z]+-)'
+      - 'user_agent: Mozilla/5\.0 \([^)]*rv:[\d.]+\) Gecko/20100101 Firefox/[\d.]+ (?=[A-Z]+-)'
+  # excluded: PHP file in the upload folder (uploaded web shell), web shell parameter, path traversal,
+  # script or SQL injection strings, payload decoded by sigmadft -d
+  keywords_group_3:
+    '|re':
+      - '/wp-content/uploads/\S*\.ph(p\d?|tml)'
+      - 'wp_meta='
+      - '(?i)(\.\./|\.\.%2f|%2e%2e|<script|%3cscript|union(\s|\+|%20)+(all(\s|\+|%20)+)?select|/etc/passwd)'
+      - '\[DECODED: '
+  # WordPress calling its own site: only GET / and POST /wp-cron.php (doing_wp_cron = Unix timestamp), because
+  # web shells also use a WordPress user agent (e.g. POST /1.php). The timestamp can look like base64 to
+  # sigmadft -d, so a [DECODED: ...] suffix is accepted here
+  keywords_group_4:
+    '|re':
+      - 'http_request: (GET /|POST /wp-cron\.php(\?doing_wp_cron=\d+\.\d+)?) HTTP/1\.[01] from: \S+ code: [23]\d\d (referer: \S+ )?user_agent: WordPress/[\d.]+; https?://\S+ (\[DECODED: |[A-Z]+-)'
+  condition: (keywords_group_1 and keywords_group_2 and not keywords_group_3) or keywords_group_4
+level: informational
+category: Web Server
+high_level_event:
+  type: Web Page Request
+  description: "{keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]} ({keys[Browser]}), code {keys[Response_Code]}"
+  keys:
+    - name: Request_URI
+      source: extract_http_request_uri
+    - name: HTTP_Method
+      source: extract_webshell_http_method
+    - name: Source_IP
+      source: extract_webshell_source_ip
+    - name: Response_Code
+      source: extract_webshell_response_code
+    - name: Browser
+      source: extract_web_browser
+    - name: User_Agent
+      source: extract_webshell_user_agent
+reasoning:
+  description: "Web page request by a browser or by WordPress itself found in {evidence}"
