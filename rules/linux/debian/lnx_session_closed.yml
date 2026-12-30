@@ -1,10 +1,12 @@
 title: Linux Session Closed
 id: 96f9a6aa-cc5b-4ba4-8284-d575e9b08f59
 status: experimental
-description: Detects the end of a user session, the session closed by PAM (ssh, sudo, su, desktop login), removed by systemd-logind, and the user manager and user slice stopped by systemd when the last session of the user ends, with the sockets and targets of that user manager (normal activity). Cron sessions have their own rule.
+description: Detects the end of a user session, the session closed by PAM (ssh, sudo, su, desktop login), logged out and removed by systemd-logind, the session scope ended by systemd, and the user manager and user slice stopped by systemd when the last session of the user ends, with the sockets and targets of that user manager (normal activity). Cron sessions have their own rule.
 references:
   - https://github.com/linux-pam/linux-pam/blob/master/modules/pam_unix/pam_unix_sess.c
   - https://github.com/systemd/systemd/blob/v237/src/login/logind-session.c
+  - https://github.com/systemd/systemd/blob/v249/src/login/logind-session.c
+  - https://github.com/systemd/systemd/blob/v249/src/core/unit.c
   - https://github.com/systemd/systemd/blob/v237/src/login/logind-user.c
   - https://github.com/systemd/systemd/blob/v237/src/core/slice.c
   - https://github.com/systemd/systemd/blob/v237/src/core/unit.c
@@ -35,13 +37,20 @@ detection:
       - '\[[^\]]*\]+ +(pid: \d+\] |\[\d+\]: )?pam_unix\((?!cron:)[\w-]+:session\): session closed for user \S+'
       # logind-session.c: "Removed session %s."
       - '\[systemd-logind  pid: \d+\] Removed session \w+\.'
+      # logind-session.c: "Session %s logged out. Waiting for processes to exit."
+      - '\[systemd-logind  pid: \d+\] Session \w+ logged out\.'
+      # session scope of the login: stopped, or ended by itself (unit.c); newer systemd adds the CPU time used
+      - '\[systemd  pid: 1\] session-\w+\.scope: (Deactivated successfully|Consumed .* CPU time)'
+      - '\[systemd  pid: 1\] Stopp(ing|ed) (session-\w+\.scope - )?Session \w+ of User \S+\.'
       # user@.service and the user slice; newer systemd writes "<unit> - <description>"
       - '\[systemd  pid: \d+\] Stopp(ing|ed) (user@\d+\.service - )?User Manager for UID \d+\.'
       - '\[systemd  pid: \d+\] Removed slice (user-\d+\.slice - )?User Slice of (UID )?\S+\.'
       # unit.c: systemd-exit.service of the user runs "kill -s 58 $MANAGERPID" to end the user manager, and
       # systemd kills what is left of it; any other killed process is not matched
       - '\[systemd  pid: \d+\] user@\d+\.service: Killing process \d+ \(kill\) with signal SIGKILL\.'
-      - '\[systemd  pid: 1\] Stopp(ing|ed) user-runtime-dir@\d+\.service - User Runtime Directory '
+      - '\[systemd  pid: 1\] Stopp(ing|ed) (user-runtime-dir@\d+\.service - )?User Runtime Directory /run/user/\d+'
+      # the user manager, runtime directory, its mount and the user slice ended by themselves (unit.c)
+      - '\[systemd  pid: 1\] (user@\d+\.service|user-runtime-dir@\d+\.service|run-user-\d+\.mount|user-\d+\.slice): (Deactivated successfully|Consumed .* CPU time)'
       # systemd instance of the user (any pid but 1, so the shutdown of the system is not matched)
       - '\[systemd  pid: (?!1\])\d+\] Closed '
       - '\[systemd  pid: (?!1\])\d+\] Stopped target (\w+\.target - )?(Basic System|Default|Main User Target|Paths|Sockets|Timers)\.'

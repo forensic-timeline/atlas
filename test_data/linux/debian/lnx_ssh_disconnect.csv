@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-19T14:57:10.000000+00:00,Content Modification Time,LOG,Log File,[sshd  pid: 8134] Received disconnect from 172.21.240.147 port 34962:11: disconnected by user,text/syslog_traditional,OS:/mnt/d/0experiment/1-1-plaso-sec/data-p-ait-v2-wardbeck/evidences/auth.log.1,-
+2022-01-19T14:57:10.000000+00:00,Content Modification Time,LOG,Log File,[sshd  pid: 8134] Disconnected from user blord 172.21.240.147 port 34962,text/syslog_traditional,OS:/mnt/d/0experiment/1-1-plaso-sec/data-p-ait-v2-wardbeck/evidences/auth.log.1,-

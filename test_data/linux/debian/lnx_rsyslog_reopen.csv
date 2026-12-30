@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-26T06:25:17.000000+00:00,Content Modification Time,LOG,Log File,"[rsyslogd] [origin software=""rsyslogd"" swVersion=""8.32.0"" x-pid=""942"" x-info=""http://www.rsyslog.com""] rsyslogd was HUPed",text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.5,-
+2025-04-12T03:53:24.187490+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] rsyslog.service: Sent signal SIGHUP to main process 1143 (rsyslogd) on client request.,text/syslog,GZIP:/var/log/syslog.3.gz,-

@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-21T10:39:33.000000+00:00,Content Modification Time,LOG,Log File,[sshd  pid: 14362] Accepted publickey for jhall from 172.19.131.174 port 38526 ssh2: RSA SHA256:8wFbiaYPevKS/wYKnePO20v0iymTcrRh4Kr+1uRS1UM,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\auth.log.1,-
+2026-08-05T07:21:31.000000+07:00,Content Modification Time,LOG,SSH Log,Successful login of user: dvwa from 192.168.115.1:62232 using authentication method: password ssh pid: 1552,text/syslog_traditional,OS:evidences\\auth.log,-

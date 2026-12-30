@@ -1,0 +1,40 @@
+title: Linux SSH Disconnect
+id: 008fdd93-bba5-4f2e-a4b0-069309e366bb
+status: experimental
+description: Detects the normal end of an SSH connection, closed by a user who was logged in (normal activity). A connection that ends before the login is complete ([preauth]), e.g. in a password guessing attack or a scan, is not matched.
+references:
+  - https://github.com/openssh/openssh-portable/blob/V_7_6_P1/packet.c
+  - https://github.com/openssh/openssh-portable/blob/V_7_6_P1/clientloop.c
+tags:
+  - linux
+  - session_management
+  - logout
+  - ssh
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # clientloop.c: the reason sent by the client; packet.c: "Received disconnect from %s port %d:"
+      - '\[sshd(-session)?(\s+pid: \d+\]|\] \[\d+\]:) Received disconnect from \S+ port \d+:\d+: disconnected by user(?! *\[preauth\])'
+      # packet.c: "Disconnected from %s", with the user only after the login
+      - '\[sshd(-session)?(\s+pid: \d+\]|\] \[\d+\]:) Disconnected from user \S+ \S+ port \d+(?! *\[preauth\])(?!\d)'
+  condition: keywords
+level: informational
+category: Session Management
+high_level_event:
+  type: SSH Disconnect
+  description: "{keys[Message]}"
+reasoning:
+  description: "SSH Disconnect found in {evidence}"

@@ -1,0 +1,38 @@
+title: Linux rsyslog Log File Reopen
+id: d64afb5b-fe0e-4930-871e-2f88127156a5
+status: experimental
+description: Detects rsyslogd receiving the HUP signal, on which it closes and reopens its log files, usually sent by logrotate after the log files are rotated (normal system activity). The start and stop of rsyslog are not matched.
+references:
+  - https://github.com/rsyslog/rsyslog/blob/v8.32.0/tools/rsyslogd.c
+  - https://github.com/rsyslog/rsyslog/blob/v8.2112.0/tools/rsyslogd.c
+tags:
+  - linux
+  - system_maintenance
+  - logging
+  - rsyslog
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - '\[rsyslogd(\s+pid: \d+)?\] \[origin software=\\?\"rsyslogd\\?\" .*\] rsyslogd was HUPed'
+      # newer systemd: "systemctl kill -s HUP rsyslog.service"
+      - '\[systemd\s+pid: \d+\] rsyslog\.service: Sent signal SIGHUP to main process \d+ \(rsyslogd\)'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: rsyslog Log File Reopen
+  description: "{keys[Message]}"
+reasoning:
+  description: "rsyslog Log File Reopen found in {evidence}"

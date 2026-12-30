@@ -1,0 +1,39 @@
+title: Linux GRUB Successful Boot Record
+id: f41fe15d-cc55-4242-b73b-266f8abd35dc
+status: experimental
+description: Detects grub-common recording for the GRUB boot loader that the system booted successfully, at every boot or after an upgrade of the package (normal system activity)
+references:
+  - https://sources.debian.org/src/grub2/2.12-9+deb13u4/debian/grub-common.service/
+  - https://packages.ubuntu.com/noble/amd64/grub-common/filelist
+tags:
+  - linux
+  - service
+  - boot
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # init script of older versions (LSB) and grub-common.service of newer versions
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished|Stopping|Stopped) (LSB: |grub-common\.service - )?Record successful boot for GRUB\.'
+      - '\[systemd\s+pid: \d+\] grub-common\.service: Deactivated successfully\.'
+      - '\[grub-common\s+pid: \d+\] (\* Recording successful boot for GRUB|\.\.\.done\.)'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: GRUB Successful Boot Record
+  description: "{keys[Message]}"
+reasoning:
+  description: "GRUB Successful Boot Record found in {evidence}"

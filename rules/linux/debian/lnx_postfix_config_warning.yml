@@ -1,0 +1,40 @@
+title: Linux Postfix Configuration Warning
+id: b71af57b-db2f-4838-a750-dc75512555b3
+status: experimental
+description: Detects the messages Postfix writes at start or when its settings are read, i.e. parameters in main.cf or master.cf that are unknown or not used, and default settings kept for backwards compatibility (normal system activity). Other Postfix warnings are not matched.
+references:
+  - https://www.postfix.org/postconf.1.html
+  - https://www.postfix.org/COMPATIBILITY_README.html
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/postconf/postconf_unused.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/postconf/postconf_user.c
+tags:
+  - linux
+  - mail
+  - postfix
+  - configuration
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # postconf, run by postmulti or by configure-instance.sh of the Debian package
+      - '\[(postmulti|configure-instance\.sh|postfix[^\]\s]*|postconf)(\s+pid: \d+\]|\] \[\d+\]:) ((/usr/sbin/)?postconf: )?warning: /etc/postfix\S*/(main|master)\.cf: (undefined|unused) parameter: '
+      - '\[postfix[^\]\s]*(\s+pid: \d+\]|\] \[\d+\]:) (Postfix is running with backwards-compatible default settings|See https?://www\.postfix\.org/COMPATIBILITY_README\.html for details|To disable backwards compatibility use |using backwards-compatible default setting )'
+  condition: keywords
+level: informational
+category: Mail
+high_level_event:
+  type: Postfix Configuration Warning
+  description: "{keys[Message]}"
+reasoning:
+  description: "Postfix Configuration Warning found in {evidence}"

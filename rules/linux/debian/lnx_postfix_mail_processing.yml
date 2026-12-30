@@ -1,0 +1,45 @@
+title: Linux Postfix Mail Processing
+id: e724cf2c-2f8c-4721-b01b-5261d3308ce5
+status: experimental
+description: Detects Postfix handling a mail, which is picked up, queued, delivered, returned to the sender or removed from the queue (normal system activity). Connections and failed logins to the mail server are not matched.
+references:
+  - https://www.postfix.org/OVERVIEW.html
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/pickup/pickup.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/cleanup/cleanup_message.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/qmgr/qmgr_active.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/global/log_adhoc.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/bounce/bounce_notify_service.c
+tags:
+  - linux
+  - mail
+  - postfix
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # <queue id>: message, written by each Postfix program that handles the mail; Plaso writes a comma as a space
+      - '\[postfix/pickup(\s+pid: \d+\]|\] \[\d+\]:) [0-9A-Za-z]{6,}: uid=\d+ from=<'
+      - '\[postfix/cleanup(\s+pid: \d+\]|\] \[\d+\]:) [0-9A-Za-z]{6,}: (resent-)?message-id='
+      - '\[postfix/qmgr(\s+pid: \d+\]|\] \[\d+\]:) [0-9A-Za-z]{6,}: (removed|from=<[^>]*>,?\s+size=\d+,?\s+nrcpt=\d+ \(queue active\))'
+      # delivery by the local, smtp, ... program
+      - '\[postfix/(local|virtual|smtp|lmtp|relay|pipe|error)(\s+pid: \d+\]|\] \[\d+\]:) [0-9A-Za-z]{6,}: to=<.*status=(sent|bounced|deferred) \('
+      - '\[postfix/bounce(\s+pid: \d+\]|\] \[\d+\]:) [0-9A-Za-z]{6,}: sender non-delivery notification: '
+  condition: keywords
+level: informational
+category: Mail
+high_level_event:
+  type: Mail Processing
+  description: "{keys[Message]}"
+reasoning:
+  description: "Mail Processing found in {evidence}"

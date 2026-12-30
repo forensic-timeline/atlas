@@ -1,0 +1,37 @@
+title: Linux DNS Resolver Degraded Feature Set
+id: 9993d06b-08ca-4d11-a793-40cdbf5618ca
+status: experimental
+description: Detects systemd-resolved talking to a DNS server with fewer DNS features (e.g. without EDNS0) because the server did not answer the full query, usually an old or slow DNS server or a short network problem (normal system activity). The return to the full feature set has its own rule.
+references:
+  - https://github.com/systemd/systemd/blob/v237/src/resolve/resolved-dns-server.c
+  - https://github.com/systemd/systemd/blob/v255/src/resolve/resolved-dns-server.c
+tags:
+  - linux
+  - network
+  - dns
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # v237: "Using degraded feature set (%s) for DNS server %s."; v255: "Using degraded feature set %s instead of %s for DNS server %s."
+      - '\[systemd-resolved\s+pid: \d+\] Using degraded feature set \S+ (instead of \S+ )?for DNS server \S+'
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: DNS Resolver Degraded Feature Set
+  description: "{keys[Message]}"
+reasoning:
+  description: "DNS Resolver Degraded Feature Set found in {evidence}"

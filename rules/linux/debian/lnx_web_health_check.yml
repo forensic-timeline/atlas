@@ -1,0 +1,40 @@
+title: Linux Web Health Check
+id: 0d572da5-e712-4c3a-81c5-3004a1661a3b
+status: experimental
+description: Detects programs that check about once a minute if a web site still answers, i.e. the uptime monitors Uptime Kuma and HetrixTools and the SafeLine web application firewall, in the web access log (normal activity). The user agent can be imitated, so only the home page or one PHP page at the top of the site, without parameters, and a 2xx or 3xx answer is matched.
+references:
+  - https://github.com/chaitin/SafeLine
+  - https://github.com/louislam/uptime-kuma
+  - https://hetrix.tools/uptime-monitoring-bot.html
+  - https://httpd.apache.org/docs/2.4/logs.html#accesslog
+tags:
+  - linux
+  - web
+  - health_check
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - apache
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # exactly the user agent of SafeLine, e.g. ... Chrome/92.155.155.155 Safari/537.36 SafeLine-CE/v8-4-0
+      - 'http_request: (GET|HEAD) / HTTP/\d(\.\d)? from: \S+ code: [23]\d\d user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML,?\s+like Gecko\) Chrome/[\d.]+ Safari/[\d.]+ SafeLine-CE/v[\w.-]+ LOG-'
+      # uptime monitors: the home page, or the page it redirects to (e.g. /login.php)
+      - 'http_request: (GET|HEAD) /([\w-]+\.php)? HTTP/\d(\.\d)? from: \S+ code: [23]\d\d (referer: \S+ )?user_agent: (Uptime-Kuma/[\w.-]+|HetrixTools Uptime Monitoring Bot\. https://hetrix\.tools/uptime-monitoring-bot\.html) LOG-'
+  condition: keywords
+level: informational
+category: Web Server
+high_level_event:
+  type: Web Health Check
+  description: "{keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]}, code {keys[Response_Code]}"
+reasoning:
+  description: "Web Health Check found in {evidence}"

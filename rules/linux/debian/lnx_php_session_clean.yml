@@ -1,7 +1,7 @@
 title: Linux PHP Session Cleanup
 id: 095db886-f06c-4568-b6ce-b416241c350f
 status: experimental
-description: Detects systemd starting (Starting / Started) the Debian phpsessionclean.service, which removes expired PHP session files every 30 minutes (normal system activity)
+description: Detects systemd running (Starting, Started or Finished) the Debian phpsessionclean.service, which removes expired PHP session files every 30 minutes (normal system activity). The timer of the service is not matched.
 references:
   - https://sources.debian.org/src/php-defaults/108/debian/php-common.phpsessionclean.service
   - https://sources.debian.org/src/php-defaults/108/debian/php-common.phpsessionclean.timer
@@ -12,7 +12,7 @@ tags:
   - scheduled_task
 author: yasirutomo
 date: 2026/12/21
-modified: 2026/12/21
+modified: 2026/12/30
 logsource:
   product: linux
   service:
@@ -24,7 +24,9 @@ logsource:
 detection:
   keywords:
     '|re':
-      - '\[systemd\s+pid: \d+\] (Started Clean php session files\.|Starting Clean php session files\.\.\.)'
+      # newer systemd writes "<unit> - <description>"
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished) (phpsessionclean\.service - )?Clean php session files\.'
+      - '\[systemd\s+pid: \d+\] phpsessionclean\.service: Deactivated successfully\.'
   condition: keywords
 level: informational
 category: System Maintenance

@@ -1,0 +1,44 @@
+title: Linux Apache Service Start, Stop and Reload
+id: 28ecd078-7ac8-4ffa-9993-e88d80f33ce5
+status: experimental
+description: Detects the Apache HTTP Server (apache2.service) started, stopped or reloaded by systemd or its init script, e.g. the daily reload by logrotate, and the ServerName message that apachectl prints at that moment (normal system activity). An Apache process killed by systemd is not matched.
+references:
+  - https://sources.debian.org/src/apache2/2.4.72-1/debian/apache2.service/
+  - https://sources.debian.org/src/apache2/2.4.72-1/debian/apache2.init/
+  - https://github.com/apache/httpd/blob/2.4.x/server/util.c
+tags:
+  - linux
+  - service
+  - web_server
+  - apache
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # older systemd: "Reloading The Apache HTTP Server."; newer: "Reloading apache2.service - The Apache HTTP Server..."
+      - '(\[systemd\s+pid: \d+\]|systemd\[\d+\]:) (Starting|Started|Stopping|Stopped|Reloading|Reloaded) (apache2\.service - )?The Apache HTTP Server\.'
+      - '\[systemd\s+pid: \d+\] apache2\.service: Deactivated successfully\.'
+      # init script
+      - '\[apache2\s+pid: \d+\] Reloading web server: apache2\.'
+      # util.c: no ServerName in the configuration, printed at every start and reload
+      - '\[apachectl\s+pid: \d+\] AH00558: apache2: Could not reliably determine the server'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Apache Service Start, Stop and Reload
+  description: "{keys[Message]}"
+reasoning:
+  description: "Apache Service Start, Stop and Reload found in {evidence}"

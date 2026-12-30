@@ -1,0 +1,43 @@
+title: Linux OpenLiteSpeed Service Start and Stop
+id: def8a4a4-0dca-4526-8985-0654c7b8e314
+status: experimental
+description: Detects the start and stop of the OpenLiteSpeed web server, with the processes (litespeed, lsphp) that systemd finds still running because a graceful stop lets them finish their work (normal system activity)
+references:
+  - https://github.com/litespeedtech/openlitespeed/blob/master/dist/admin/misc/lshttpd.service.in
+  - https://github.com/litespeedtech/openlitespeed/blob/master/dist/bin/lswsctrl
+  - https://github.com/systemd/systemd/blob/v249/src/core/unit.c
+tags:
+  - linux
+  - service
+  - web
+  - openlitespeed
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # newer systemd writes "<unit> - <description>"
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Stopping|Stopped) (lshttpd\.service - )?OpenLiteSpeed HTTP Server\.'
+      - '\[systemd\s+pid: \d+\] lshttpd\.service: Deactivated successfully\.'
+      # only the programs of OpenLiteSpeed, any other left-over process is not matched
+      - '\[systemd\s+pid: \d+\] lshttpd\.service: Found left-over process \d+ \((litespeed|lsphp)\) in control group while starting unit\. Ignoring\.'
+      - '\[systemd\s+pid: \d+\] lshttpd\.service: Unit process \d+ \((litespeed|lsphp)\) remains running after unit stopped\.'
+      - '\[lswsctrl(\s+pid: \d+\]|\] \[\d+\]:) \[OK\] (litespeed: (graceful stop|stopped|pid=\d+)\.|Send SIGUSR1 to \d+)'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Web Server Service Start and Stop
+  description: "{keys[Message]}"
+reasoning:
+  description: "Web Server Service Start and Stop found in {evidence}"

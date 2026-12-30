@@ -17,8 +17,8 @@ class LnxPhpSessionCleanRuleTest(test_lib.RuleTestCase):
     self.assertEqual(len(rows), 2)
     self.CheckRuleMatches(rule, rows)
 
-  def testNoMatch(self):
-    """Tests that the "Finished" line of the unit does not match."""
+  def testMatchNewerSystemd(self):
+    """Tests the "<unit> - <description>" format of newer systemd."""
     rule = self._LoadRule(['linux', 'debian', 'lnx_php_session_clean.yml'])
 
     # Source: dataset/linux/activities (https://zenodo.org/records/15708611).
@@ -28,6 +28,46 @@ class LnxPhpSessionCleanRuleTest(test_lib.RuleTestCase):
          '[systemd  pid: 1] Finished phpsessionclean.service - Clean php '
          'session files.',
          'text/syslog', 'EXT:/var/log/syslog.1', '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
+  def testMatchFinished(self):
+    """Tests the end of the service."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_php_session_clean.yml'])
+
+    rows = [
+        ['2025-04-29T05:39:00.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Finished Clean php session files.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:39:00.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] phpsessionclean.service: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
+  def testNoMatchTimer(self):
+    """Tests a changed copy with the timer of the service."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_php_session_clean.yml'])
+
+    rows = [
+        ['2025-04-29T05:39:00.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] phpsessionclean.timer: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
 
     self.CheckRuleNotMatches(rule, rows)
 

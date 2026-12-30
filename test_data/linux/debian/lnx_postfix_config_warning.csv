@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-04-29T06:09:11.000000+00:00,Content Modification Time,LOG,Log File,[postmulti] [952202]: /usr/sbin/postconf: warning: /etc/postfix/main.cf: undefined parameter: virtual_mailbox_limit_maps,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-
+2025-04-29T06:09:11.000000+00:00,Content Modification Time,LOG,Log File,[postfix] [952199]: Postfix is running with backwards-compatible default settings,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-

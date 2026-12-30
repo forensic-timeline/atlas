@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-04-29T06:09:13.000000+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] Starting OpenLiteSpeed HTTP Server...,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-
+2025-04-29T06:09:13.000000+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] lshttpd.service: Found left-over process 1082 (lsphp) in control group while starting unit. Ignoring.,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-

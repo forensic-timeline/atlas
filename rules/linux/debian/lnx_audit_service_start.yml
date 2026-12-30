@@ -1,0 +1,47 @@
+title: Linux Audit Service Start
+id: 266f6483-6e7c-47a7-b2ea-0765933ea1fa
+status: experimental
+description: Detects the start of the Linux audit service, i.e. auditd.service started by systemd, the start messages of auditd and the audit status printed by augenrules when it loads the rules (normal system activity). The stop of auditd and a disabled audit system (enabled 0) are not matched.
+references:
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/src/auditd.c
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/src/auditd-dispatch.c
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/audisp/audispd.c
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/init.d/augenrules
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/src/auditctl-listing.c
+  - https://github.com/linux-audit/audit-userspace/blob/v3.0.7/init.d/auditd.service
+tags:
+  - linux
+  - service
+  - audit
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # auditd.service; newer systemd writes "<unit> - <description>"
+      - '(\[systemd\s+pid: \d+\]|systemd\[\d+\]:) (Starting|Started) (auditd\.service - )?Security Auditing Service\.'
+      # auditd: start completed, no dispatcher plugins
+      - '\[auditd\s+pid: \d+\] Init complete'
+      - '\[auditd\s+pid: \d+\] No plugins found'
+      # augenrules --load: rules unchanged or empty, then the status of the audit system (auditctl -s)
+      - '\[augenrules\s+pid: \d+\] (/\S+/augenrules: No change|No rules)'
+      - '\[augenrules\s+pid: \d+\] (enabled [12]|(failure|pid|rate_limit|backlog_limit|lost|backlog|backlog_wait_time|backlog_wait_time_actual) \d+)( |$)'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Audit Service Start
+  description: "{keys[Message]}"
+reasoning:
+  description: "Audit Service Start found in {evidence}"

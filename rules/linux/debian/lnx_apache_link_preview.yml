@@ -1,0 +1,55 @@
+title: Linux Apache Link Preview
+id: 320f903a-2cd2-45ca-930d-0a33df97fa36
+status: experimental
+description: Detects successful GET or HEAD requests in the web access log made by a message or social media app that builds the preview of a link that was shared, i.e. WhatsApp, Facebook, and iMessage, which names both the Facebook and the Twitter preview robot (normal activity). The user agent can be imitated, so requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and readable decoded payloads are not matched.
+references:
+  - https://developers.facebook.com/docs/sharing/webmasters/web-crawlers
+  - https://developer.apple.com/library/archive/technotes/tn2444/_index.html
+  - https://httpd.apache.org/docs/2.4/logs.html#accesslog
+tags:
+  - linux
+  - web
+  - link_preview
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - apache
+  category: webserver
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  # request: GET or HEAD answered with 2xx or 3xx. The URL may contain spaces, because Plaso writes a comma as a space
+  keywords_group_1:
+    '|re':
+      - 'http_request: (GET|HEAD) /((?! HTTP/\d(\.\d)? from: ).)* HTTP/\d(\.\d)? from: \S+ code: [23]\d\d '
+  # user agent: exactly the one of the app
+  keywords_group_2:
+    '|re':
+      - 'user_agent: WhatsApp/[\d.]+( [AINW])? (LOG-|\[DECODED: )'
+      - 'user_agent: facebookexternalhit/[\d.]+( \(\+https?://www\.facebook\.com/externalhit_uatext\.php\))? (LOG-|\[DECODED: )'
+      # iMessage: "... Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+      - 'user_agent: Mozilla/5\.0 \(Macintosh; [^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) Version/[\d.]+ Safari/[\d.]+ facebookexternalhit/[\d.]+ Facebot Twitterbot/[\d.]+ (LOG-|\[DECODED: )'
+  # excluded: PHP file in the upload folder (uploaded web shell), web shell parameter, path traversal,
+  # script or SQL injection strings, readable payload decoded by sigmadft -d. A decoded text with control or
+  # broken characters is not a payload but a value that only looks like base64 (e.g. ?ver=<md5>), so it is accepted
+  keywords_group_3:
+    '|re':
+      - '/wp-content/uploads/((?! HTTP/1\.[01] from: | user_agent: ).)*\.ph(p\d?|tml)'
+      - 'wp_meta='
+      - '(?i)(\.\.(/|\\|%2f|%5c)|%2e%2e|<script|%3cscript|union(\s|\+|%20)+(all(\s|\+|%20)+)?select|etc(/|\\|%2f)(passwd|shadow))'
+      # PHP settings in the URL (CVE-2012-1823, CVE-2024-4577), PHP code and time based SQL injection
+      - '(?i)(allow_url_include|auto_prepend_file|php(:|%3a)//|(phpinfo|sleep)(\(|%28))'
+      - '\[DECODED: [^\x00-\x08\x0e-\x1f\x7f\ufffd]*\] [A-Z]+-'
+  condition: keywords_group_1 and keywords_group_2 and not keywords_group_3
+level: informational
+category: Web Server
+high_level_event:
+  type: Link Preview
+  description: "{keys[HTTP_Method]} {keys[Request_URI]} from {keys[Source_IP]}, code {keys[Response_Code]}, {keys[User_Agent]}"
+reasoning:
+  description: "Link Preview found in {evidence}"

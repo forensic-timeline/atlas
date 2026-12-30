@@ -1,8 +1,10 @@
 title: Linux Apache Web Page Request
 id: 859771d1-830c-4d7d-844f-344cd2979b6b
 status: experimental
-description: Detects successful GET or POST requests in the Apache access log made by a common web browser (Chrome, headless Chrome or Firefox), i.e. a user browsing the web site, its pages, static files and AJAX calls (normal activity). Also detects the requests a WordPress site sends to itself, limited to its home page and its scheduler wp-cron.php. For browsers, requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and readable decoded payloads are not matched, and neither are other user agents (tools, scanners, bots).
+description: Detects successful GET or POST requests in the Apache access log made by a common web browser (Chrome, headless Chrome, Firefox, Edge, Safari, Opera, Samsung Browser and the browsers of iPhone and iPad), i.e. a user browsing the web site, its pages, static files and AJAX calls, and the OPTIONS requests of the WordPress editor to the REST API (normal activity). Also detects the requests a WordPress site sends to itself, limited to its home page, its scheduler wp-cron.php and the data synchronization of the Wordfence security plugin. For browsers, requests to PHP files under wp-content/uploads, web shell parameters, path traversal or injection strings and readable decoded payloads are not matched, and neither are other user agents (tools, scanners, bots).
 references:
+  - https://plugins.svn.wordpress.org/wordfence/trunk/lib/wordfenceClass.php
+  - https://github.com/WordPress/WordPress/blob/5.9/wp-includes/js/dist/core-data.js
   - https://httpd.apache.org/docs/2.4/logs.html#accesslog
   - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/User-Agent
@@ -25,31 +27,42 @@ logsource:
     - ubuntu
     - kali
 detection:
-  # request: GET or POST answered with 2xx or 3xx
+  # request: GET or POST (OPTIONS only for the WordPress REST API) answered with 2xx or 3xx. The URL may contain spaces, because Plaso writes a comma as a
+  # space (e.g. /wp-admin/load-scripts.php?load=jquery,utils)
   keywords_group_1:
     '|re':
-      - 'http_request: (GET|POST) \S+ HTTP/1\.[01] from: \S+ code: [23]\d\d '
-  # user agent: exactly a Chrome, headless Chrome or Firefox browser (nothing appended, e.g. Edg/, OPR/, bots),
+      - 'http_request: (GET|POST) /((?! HTTP/1\.[01] from: ).)* HTTP/1\.[01] from: \S+ code: [23]\d\d '
+      # WordPress editor asking the REST API what the user may do with pages or templates; any other OPTIONS request
+      # can be a scan and is not matched
+      - 'http_request: OPTIONS /(index\.php)?\?rest_route=(/|%2F)wp(/|%2F)v2(/|%2F)((?! HTTP/1\.[01] from: ).)* HTTP/1\.[01] from: \S+ code: 2\d\d '
+  # user agent: exactly one of these browsers (nothing appended, e.g. bots, tools),
   # a [DECODED: ...] suffix of sigmadft -d may follow, see keywords_group_3
   keywords_group_2:
     '|re':
       - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) (Headless)?Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
-      - 'user_agent: Mozilla/5\.0 \([^)]*rv:[\d.]+\) Gecko/20100101 Firefox/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
+      # Edge (Edg, on Android EdgA), Opera (OPR) and Samsung Browser
+      - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (Edg|EdgA|OPR)/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
+      - 'user_agent: Mozilla/5\.0 \([^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) SamsungBrowser/[\d.]+ Chrome/[\d.]+ (Mobile )?Safari/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
+      # Safari (Version), and Chrome (CriOS), Firefox (FxiOS), Edge (EdgiOS) and the Google app (GSA) on iPhone and iPad
+      - 'user_agent: Mozilla/5\.0 \((Macintosh|iPhone|iPad|iPod)[^)]*\) AppleWebKit/[\d.]+ \(KHTML  ?like Gecko\) ((Version|CriOS|FxiOS|EdgiOS|GSA)/[\d.]+ ){1,2}(Mobile/\w+ )?Safari/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
+      - 'user_agent: Mozilla/5\.0 \([^)]*rv:[\d.]+\) Gecko/[\d.]+ Firefox/[\d.]+ (?=[A-Z]+-|\[DECODED: )'
   # excluded: PHP file in the upload folder (uploaded web shell), web shell parameter, path traversal,
   # script or SQL injection strings, readable payload decoded by sigmadft -d. A decoded text with control or
   # broken characters is not a payload but a value that only looks like base64 (e.g. ?ver=<md5>), so it is accepted
   keywords_group_3:
     '|re':
-      - '/wp-content/uploads/\S*\.ph(p\d?|tml)'
+      - '/wp-content/uploads/((?! HTTP/1\.[01] from: | user_agent: ).)*\.ph(p\d?|tml)'
       - 'wp_meta='
-      - '(?i)(\.\./|\.\.%2f|%2e%2e|<script|%3cscript|union(\s|\+|%20)+(all(\s|\+|%20)+)?select|/etc/passwd)'
+      - '(?i)(\.\.(/|\\|%2f|%5c)|%2e%2e|<script|%3cscript|union(\s|\+|%20)+(all(\s|\+|%20)+)?select|etc(/|\\|%2f)(passwd|shadow))'
+      # PHP settings in the URL (CVE-2012-1823, CVE-2024-4577), PHP code and time based SQL injection
+      - '(?i)(allow_url_include|auto_prepend_file|php(:|%3a)//|(phpinfo|sleep)(\(|%28))'
       - '\[DECODED: [^\x00-\x08\x0e-\x1f\x7f\ufffd]*\] [A-Z]+-'
   # WordPress calling its own site: only GET / and POST /wp-cron.php (doing_wp_cron = Unix timestamp), because
-  # web shells also use a WordPress user agent (e.g. POST /1.php). The timestamp can look like base64 to
+  # web shells also use a WordPress user agent (e.g. POST /1.php), and POST /?wordfence_syncAttackData=<Unix timestamp> of the Wordfence plugin. The timestamp can look like base64 to
   # sigmadft -d, so a [DECODED: ...] suffix is accepted here
   keywords_group_4:
     '|re':
-      - 'http_request: (GET /|POST /wp-cron\.php(\?doing_wp_cron=\d+\.\d+)?) HTTP/1\.[01] from: \S+ code: [23]\d\d (referer: \S+ )?user_agent: WordPress/[\d.]+; https?://\S+ (\[DECODED: |[A-Z]+-)'
+      - 'http_request: (GET /|POST /wp-cron\.php(\?doing_wp_cron=\d+\.\d+)?|POST /\?wordfence_syncAttackData=\d+(\.\d+)?) HTTP/1\.[01] from: \S+ code: [23]\d\d (referer: \S+ )?user_agent: WordPress/[\d.]+; https?://\S+ (\[DECODED: |[A-Z]+-)'
   condition: (keywords_group_1 and keywords_group_2 and not keywords_group_3) or keywords_group_4
 level: informational
 category: Web Server

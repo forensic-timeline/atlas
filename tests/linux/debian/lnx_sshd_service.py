@@ -34,15 +34,11 @@ class LnxSshdServiceRuleTest(test_lib.RuleTestCase):
     self.CheckRuleMatches(rule, rows)
 
   def testNoMatch(self):
-    """Tests that other sshd lines and the ssh.socket line do not match."""
+    """Tests that the ssh.socket line does not match."""
     rule = self._LoadRule(['linux', 'debian', 'lnx_sshd_service.yml'])
 
     # Source: dataset/linux/full/timeline_full.csv (https://zenodo.org/records/15708611).
     rows = [
-        ['2025-04-12T12:13:47.840435+00:00', 'Content Modification Time', 'LOG',
-         'Log File',
-         '[sshd  pid: 19142] Received signal 15; terminating.',
-         'text/syslog', 'GZIP:/var/log/auth.log.3.gz', '-'],
         ['2025-04-12T06:02:17.902258+00:00', 'Content Modification Time', 'LOG',
          'Log File',
          '[systemd  pid: 1] Listening on ssh.socket - OpenBSD Secure Shell '
@@ -50,6 +46,30 @@ class LnxSshdServiceRuleTest(test_lib.RuleTestCase):
          'text/syslog', 'GZIP:/var/log/syslog.3.gz', '-']]
 
     self.CheckRuleNotMatches(rule, rows)
+
+  def testMatchStop(self):
+    """Tests sshd stopping and the newer systemd format."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_sshd_service.yml'])
+
+    rows = [
+        ['2022-01-25T06:07:48.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[sshd  pid: 1222] Received signal 15; terminating.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\auth.log.1',
+         '-'],
+        ['2025-04-12T12:13:47.749387+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Stopping ssh.service - OpenBSD Secure Shell server...',
+         'text/syslog',
+         'GZIP:/var/log/syslog.3.gz',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
 
 
 if __name__ == '__main__':

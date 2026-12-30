@@ -33,7 +33,7 @@ detection:
       - '\[systemd  pid: 1\] Created slice (user-\d+\.slice - )?User Slice of (UID )?\S+\.'
       - '\[systemd  pid: 1\] Start(ing|ed) (user@\d+\.service - )?User Manager for UID \d+\.'
       - '\[systemd  pid: 1\] Started (session-\w+\.scope - )?Session \w+ of [uU]ser \S+\.'
-      - '\[systemd  pid: 1\] (Starting|Started|Finished) user-runtime-dir@\d+\.service - User Runtime Directory '
+      - '\[systemd  pid: 1\] (Starting|Started|Finished) (user-runtime-dir@\d+\.service - )?User Runtime Directory /run/user/\d+'
       # systemd instance of the user (any pid but 1, so the boot of the system is not matched)
       - '\[systemd  pid: (?!1\])\d+\] Listening on '
       - '\[systemd  pid: (?!1\])\d+\] Reached target (\w+\.target - )?(Basic System|Default|Main User Target|Paths|Sockets|Timers)\.'

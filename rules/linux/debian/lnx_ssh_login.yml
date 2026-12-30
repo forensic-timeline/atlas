@@ -1,0 +1,41 @@
+title: Linux SSH Login
+id: 92c2a223-9a9a-4a3e-89ca-7c0c7222cf1f
+status: experimental
+description: Detects a successful SSH login, i.e. the password or key of the user was accepted by sshd (normal activity). Failed logins are not matched. A login after many failed attempts from the same address can be an attack, and one login alone does not show that.
+references:
+  - https://github.com/openssh/openssh-portable/blob/V_8_9_P1/auth.c
+  - https://github.com/log2timeline/plaso/blob/main/plaso/data/formatters/generic.yaml
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/syslog.py
+tags:
+  - linux
+  - session_management
+  - login
+  - ssh
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # auth.c: "Accepted <method> for <user> from <address> port <port> ssh2"
+      - '\[sshd(-session)?(\s+pid: \d+\]|\] \[\d+\]:) Accepted \S+ for \S+ from \S+ port \d+'
+      # the same message as rewritten by Plaso (SSH Log)
+      - 'Successful login of user: \S+ from \S+ using authentication method: \S+ ssh pid: \d+'
+  condition: keywords
+level: informational
+category: Session Management
+high_level_event:
+  type: SSH Login
+  description: "{keys[Message]}"
+reasoning:
+  description: "SSH Login found in {evidence}"

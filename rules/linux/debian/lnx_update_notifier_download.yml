@@ -1,0 +1,38 @@
+title: Linux Update Notifier Download
+id: e2217300-7fd5-4614-bb42-3831d6b66899
+status: experimental
+description: Detects systemd running update-notifier-download.service of Ubuntu, which downloads the extra data of packages (e.g. fonts) that could not be downloaded when the package was installed (normal system activity). The timer of the service is not matched.
+references:
+  - https://bazaar.launchpad.net/~ubuntu-core-dev/update-notifier/ubuntu/view/982/data/package-data-downloader
+  - https://packages.ubuntu.com/jammy/all/update-notifier-common/filelist
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # newer systemd writes "<unit> - <description>"; the lines of update-notifier-download.timer are not matched
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished) (update-notifier-download\.service - )?Download data for packages that failed at package install time\.'
+      - '\[systemd\s+pid: \d+\] update-notifier-download\.service: Deactivated successfully\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Update Notifier Download
+  description: "{keys[Message]}"
+reasoning:
+  description: "Update Notifier Download found in {evidence}"

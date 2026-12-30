@@ -1,0 +1,50 @@
+title: Linux Mail and DNS Service Start and Stop
+id: e90b1936-461d-4cf2-8f1f-4019a6d7cd59
+status: experimental
+description: Detects the start and stop of the mail server programs Postfix, Dovecot and OpenDKIM and of the PowerDNS name server, with the messages PowerDNS writes while it starts (normal system activity). Mail connections, logins and errors are not matched.
+references:
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/src/master/master.c
+  - https://github.com/vdukhovni/postfix/blob/master/postfix/conf/postfix-script
+  - https://github.com/dovecot/core/blob/release-2.3.16/dovecot.service.in
+  - https://github.com/trusteddomainproject/OpenDKIM/blob/master/opendkim/opendkim.c
+  - https://github.com/PowerDNS/pdns/blob/rel/auth-4.5.x/pdns/pdns.service.in
+  - https://github.com/PowerDNS/pdns/blob/rel/auth-4.5.x/pdns/receiver.cc
+tags:
+  - linux
+  - service
+  - mail
+  - dns
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # newer systemd writes "<unit> - <description>"
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished|Stopping|Stopped) (\S+\.service - )?(Postfix Mail Transport Agent( \(instance \S+\))?|Dovecot IMAP/POP3 email server|OpenDKIM Milter|PowerDNS Authoritative Server)\.'
+      - '\[systemd\s+pid: \d+\] (postfix(@\S+)?|dovecot|opendkim|pdns)\.service: (Deactivated successfully\.|Consumed .* CPU time\.)'
+      # Postfix, 15 = SIGTERM
+      - '\[postfix[^\]\s]*/postfix-script(\s+pid: \d+\]|\] \[\d+\]:) (starting|stopping) the Postfix mail system'
+      - '\[postfix[^\]\s]*/master(\s+pid: \d+\]|\] \[\d+\]:) (terminating on signal 15|daemon started -- version )'
+      # Dovecot, stopped by systemd or by another program of root (uid=0)
+      - '\[dovecot(\s+pid: \d+)?\] (master: Dovecot v.* starting up for |\S+: Warning: Killed with signal 15 \(by pid=\d+ uid=0 code=kill\))'
+      - '\[opendkim(\s+pid: \d+\]|\] \[\d+\]:) OpenDKIM Filter v\S+ (starting|terminating with status 0)'
+      # PowerDNS, written at every start
+      - '\[pdns_server(\s+pid: \d+\]|\] \[\d+\]:) (PowerDNS Authoritative Server \S+ \(C\)|PowerDNS comes with ABSOLUTELY NO WARRANTY|Using \d+-bits mode|This is a standalone pdns|Loading .*/pdns/lib\w+backend\.so|Listening on controlsocket in|(UDP|TCP) server bound to|\[webserver\] Listening for HTTP requests on|Creating backend connection for TCP|About to create \d+ backend threads|Done launching threads|Not validating response for security status update|WARNING: MYSQL_OPT_RECONNECT is deprecated)'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Mail and DNS Service Start and Stop
+  description: "{keys[Message]}"
+reasoning:
+  description: "Mail and DNS Service Start and Stop found in {evidence}"

@@ -294,6 +294,150 @@ class LnxSessionClosedRuleTest(test_lib.RuleTestCase):
 
     self.CheckRuleNotMatches(rule, rows)
 
+  def testMatchLoggedOut(self):
+    """Tests a session logged out and its scope ended."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_session_closed.yml'])
+
+    rows = [
+        ['2026-08-22T13:29:44.000000+07:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd-logind  pid: 933] Session 3 logged out. Waiting for processes to exit.',
+         'text/syslog_traditional',
+         'OS:evidences\\\\auth.log',
+         '-'],
+        ['2026-08-22T13:35:18.000000+07:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] session-c1.scope: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:evidences\\\\syslog',
+         '-'],
+        ['2025-04-29T05:34:34.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] session-44428.scope: Consumed 1.414s CPU time.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-02T19:37:47.945610+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Systemd journal',
+         'kuncen [systemd  pid: 1] Stopping session-38.scope - Session 38 of User kenny...',
+         'systemd_journal',
+         'EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
+  def testNoMatchOtherScopeLines(self):
+    """Tests the start of a session and a reload requested from a session."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_session_closed.yml'])
+
+    rows = [
+        ['2025-04-02T15:06:31.324764+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Systemd journal',
+         'kuncen [systemd  pid: 1] Started session-2.scope - Session 2 of User kenny.',
+         'systemd_journal',
+         'EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal',
+         '-'],
+        ['2025-04-02T17:01:16.798121+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Systemd journal',
+         "kuncen [systemd  pid: 1] Reloading requested from client PID 2044 ('systemctl') (unit session-2.scope)...",
+         'systemd_journal',
+         'EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@0c05ac37dabe4d40abe6a27779439bf1-0000000000000c44-000631ccfad4f969.journal',
+         '-']]
+
+    self.CheckRuleNotMatches(rule, rows)
+
+  def testMatchRuntimeDirectory(self):
+    """Tests the end of the runtime directory, user manager and user slice."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_session_closed.yml'])
+
+    rows = [
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Stopping User Runtime Directory /run/user/0...',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Stopped User Runtime Directory /run/user/0.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] run-user-0.mount: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] user-runtime-dir@0.service: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] user@0.service: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] user-0.slice: Consumed 1.527s CPU time.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
+  def testNoMatchRuntimeDirectoryCreated(self):
+    """Tests the creation of the runtime directory and the end of another service."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_session_closed.yml'])
+
+    rows = [
+        ['2025-04-29T05:34:30.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Starting User Runtime Directory /run/user/0...',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T06:10:34.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] dovecot.service: Deactivated successfully.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
+
+    self.CheckRuleNotMatches(rule, rows)
+
 
 if __name__ == '__main__':
   unittest.main()

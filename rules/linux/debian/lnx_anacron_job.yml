@@ -1,0 +1,41 @@
+title: Linux Anacron Job
+id: 7ce1bc80-d8c3-4304-a67b-d9e97d1f4367
+status: experimental
+description: Detects anacron running the daily, weekly and monthly jobs of the system, for computers that are not always on (normal system activity). Other jobs in anacrontab and jobs that end with an error are not matched.
+references:
+  - https://manpages.debian.org/bookworm/anacron/anacron.8.en.html
+  - https://salsa.debian.org/debian/anacron/-/blob/master/main.c
+  - https://salsa.debian.org/debian/anacron/-/blob/master/runjob.c
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+  - anacron
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - '\[anacron\s+pid: \d+\] Anacron \S+ started on '
+      - '\[anacron\s+pid: \d+\] (Jobs will be executed sequentially|Normal exit \(\d+ jobs? run\))'
+      - '\[anacron\s+pid: \d+\] (Will run job|Updated timestamp for job) `cron\.(daily|weekly|monthly)'''
+      # without "(exit status: N)", which anacron writes for a failed job
+      - '\[anacron\s+pid: \d+\] Job `cron\.(daily|weekly|monthly)'' (started|terminated( \(mailing output\))?) LOG-'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Anacron Job
+  description: "{keys[Message]}"
+reasoning:
+  description: "Anacron Job found in {evidence}"

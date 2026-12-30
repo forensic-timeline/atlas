@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2022-01-17T00:00:36.000000+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] Starting Discard unused blocks...,text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\syslog.4,-
+2025-04-12T04:06:50.436471+00:00,Content Modification Time,LOG,Log File,[systemd  pid: 1] Finished fstrim.service - Discard unused blocks on filesystems from /etc/fstab.,text/syslog,GZIP:/var/log/syslog.3.gz,-

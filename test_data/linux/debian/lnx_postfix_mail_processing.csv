@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-04-29T05:28:01.000000+00:00,Content Modification Time,LOG,Log File,[postfix/qmgr] [130602]: 27C72249E4C: from=<dtelk3000@localhost.localdomain>  size=736  nrcpt=1 (queue active),text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-
+2025-04-29T05:28:01.000000+00:00,Content Modification Time,LOG,Log File,[postfix/local] [932665]: 27C72249E4C: to=<dtelk3000@localhost.localdomain>  orig_to=<dtelk3000>  relay=local  delay=0.02  delays=0.01/0/0/0.01  dsn=5.2.2  status=bounced (cannot update mailbox /var/mail/dtelk3000 for user dtelk3000. error writing message: File too large),text/syslog_traditional,OS:D:\0experiment\1-1-plaso-sec\data\evidences\var\log\syslog,-

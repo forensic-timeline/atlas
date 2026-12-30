@@ -1,0 +1,36 @@
+title: Linux Ubuntu Advantage Messages Update
+id: b8819c08-7a40-4997-b864-003331d0115e
+status: experimental
+description: Detects systemd running ua-messaging.service, which updates the Ubuntu Advantage (now Ubuntu Pro) texts shown by APT and in the message of the day at login (normal system activity)
+references:
+  - https://github.com/canonical/ubuntu-pro-client/blob/27.2/systemd/ua-messaging.service
+tags:
+  - linux
+  - system_maintenance
+  - scheduled_task
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # newer systemd writes "<unit> - <description>"
+      - '\[systemd\s+pid: \d+\] (Starting|Started|Finished) (ua-messaging\.service - )?Ubuntu Advantage APT and MOTD Messages\.'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Ubuntu Advantage Messages Update
+  description: "{keys[Message]}"
+reasoning:
+  description: "Ubuntu Advantage Messages Update found in {evidence}"

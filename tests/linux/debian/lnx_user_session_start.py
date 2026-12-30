@@ -156,6 +156,46 @@ class LnxUserSessionStartRuleTest(test_lib.RuleTestCase):
 
     self.CheckRuleNotMatches(rule, rows)
 
+  def testMatchRuntimeDirectory(self):
+    """Tests the runtime directory of the user without the unit name."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_user_session_start.yml'])
+
+    rows = [
+        ['2025-04-29T05:34:30.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Starting User Runtime Directory /run/user/0...',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-'],
+        ['2025-04-29T05:34:30.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Finished User Runtime Directory /run/user/0.',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
+  def testNoMatchRuntimeDirectoryRemoved(self):
+    """Tests the removal of the runtime directory."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_user_session_start.yml'])
+
+    rows = [
+        ['2025-04-29T05:34:44.000000+00:00',
+         'Content Modification Time',
+         'LOG',
+         'Log File',
+         '[systemd  pid: 1] Stopping User Runtime Directory /run/user/0...',
+         'text/syslog_traditional',
+         'OS:D:\\0experiment\\1-1-plaso-sec\\data\\evidences\\var\\log\\syslog',
+         '-']]
+
+    self.CheckRuleNotMatches(rule, rows)
+
 
 if __name__ == '__main__':
   unittest.main()
