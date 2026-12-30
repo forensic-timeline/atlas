@@ -1,0 +1,45 @@
+title: Linux BIND DNS Server Start and Stop
+id: f0e7c4cd-78aa-526f-86cf-7e88e86e5fcf
+status: experimental
+description: Detects the start and stop of the BIND DNS server (named), with the messages it writes while it reads its configuration and opens its ports (normal service activity). Configuration errors, zones that are not loaded, a failed service and fatal errors are not matched.
+references:
+  - https://github.com/isc-projects/bind9/blob/v9.18.30/bin/named/main.c
+  - https://github.com/isc-projects/bind9/blob/v9.18.30/bin/named/server.c
+  - https://github.com/isc-projects/bind9/blob/v9.18.30/lib/ns/interfacemgr.c
+tags:
+  - linux
+  - service
+  - dns
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # version and build of named
+      - '\[named\s+pid: \d+\] (starting BIND |running on |built with |running as: |compiled (by|with) |linked to |-{20,}|BIND 9 is maintained by |Inc\. \(ISC\)|corporation\.  Support and training|available at https://www\.isc\.org)'
+      # settings, ports and built-in zones
+      - '\[named\s+pid: \d+\] (adjusted limit on open files|found \d+ CPUs?|using \d+ UDP listener|using default UDP/|DNSSEC algorithms: |DS algorithms: |HMAC algorithms: |TKEY mode |the (initial )?working directory is |loading configuration from |reading built-in trust anchors|looking for GeoIP2|IPv6 socket API is incomplete|generating session key |sizing zone task pool |none:\d+: ''max-cache-size |obtaining root key |set up managed keys zone |automatic empty zone: |configuring command channel |command channel listening on |(no longer )?listening on |managed-keys-zone: loaded |zone \S+: loaded serial |all zones loaded|running\s)'
+      # no network yet to reach the root servers
+      - '\[named\s+pid: \d+\] network unreachable resolving ''\./(NS|DNSKEY)/IN'': '
+      # stop
+      - '\[named\s+pid: \d+\] (received control channel command ''stop''|shutting down|stopping command channel on |exiting\s+LOG-)'
+      # the service
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?(named\.service)( - |: Deactivated successfully\.|: Consumed )'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: BIND DNS Server Start and Stop
+  description: "{keys[Message]}"
+reasoning:
+  description: "BIND DNS Server Start and Stop found in {evidence}"

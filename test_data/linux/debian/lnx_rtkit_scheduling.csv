@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:24:23.877425+00:00,Content Modification Time,LOG,Log File,[rtkit-daemon  pid: 1700] message repeated 7 times: [ Supervising 8 threads of 5 processes of 1 users.],text/syslog,EXT:/var/log/syslog.1,-
+2025-05-26T02:24:23.879237+00:00,Content Modification Time,LOG,Systemd journal,kuncen [rtkit-daemon  pid: 1700] Successfully made thread 2150 of process 2150 owned by '1000' high priority at nice level -11.,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@bc63a2483d2143a6ab069393f95a122d-00000000000091fd-00063600a571a0c4.journal,-

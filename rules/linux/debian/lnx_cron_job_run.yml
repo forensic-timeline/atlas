@@ -1,7 +1,7 @@
 title: Linux Cron Job Run
 id: 89959cd3-4278-4564-b47f-6ef916589cef
 status: experimental
-description: Detects scheduled commands run by cron, as recorded by Plaso from syslog ("Cron ran:"), normal system activity
+description: Detects scheduled commands run by cron, as recorded by Plaso from syslog ("Cron ran:"), and the jobs of Ubuntu packages in the lines of cron itself ("CMD"), normal system activity
 references:
   - https://man7.org/linux/man-pages/man8/cron.8.html
   - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/syslog.py
@@ -10,7 +10,7 @@ tags:
   - scheduled_task
 author: yasirutomo
 date: 2026/12/07
-modified: 2026/12/07
+modified: 2026/12/30
 logsource:
   product: linux
   service:
@@ -23,6 +23,8 @@ detection:
   keywords:
     '|re':
       - 'Cron ran: .+ for user: \S+ pid: \d+'
+      # the line of cron itself, only for the jobs that Ubuntu packages install
+      - '\[CRON\s+pid: \d+\] \(root\) CMD \(\s*(command -v debian-sa1 > /dev/null && debian-sa1 (1 1|60 2)|\[ -x /etc/init\.d/anacron \] && if \[ ! -d /run/systemd/system \]; then /usr/sbin/invoke-rc\.d anacron start >/dev/null; fi|\[ -x /usr/lib/php/sessionclean \] && if \[ ! -d /run/systemd/system \]; then /usr/lib/php/sessionclean; fi|(test -x /usr/sbin/anacron \|\| \{ )?cd / && run-parts --report /etc/cron\.(hourly|daily|weekly|monthly)(; \})?|test -e /run/systemd/system \|\| SERVICE_MODE=1 (/sbin/e2scrub_all -A -r|/usr/lib/[\w-]+/e2fsprogs/e2scrub_all_cron))\)'
   condition: keywords
 level: informational
 category: Scheduled Task

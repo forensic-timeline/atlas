@@ -1,0 +1,49 @@
+title: Linux System Boot Targets and Mounts
+id: 3d544474-d496-59f7-a4ed-312840913b81
+status: experimental
+description: Detects systemd reaching or leaving a target (a stage of the start or stop of the system or of the desktop session), and preparing the mounts, sockets and slices that belong to the system and to snap packages (normal system activity). Other mounts, such as a USB disk or a CD, and the sockets of SSH and syslog are not matched. The targets of the user manager are matched by lnx_user_session_start.
+references:
+  - https://github.com/systemd/systemd/blob/v255/src/core/target.c
+  - https://github.com/systemd/systemd/blob/v255/src/core/mount.c
+  - https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html
+tags:
+  - linux
+  - boot
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # targets of the system, also when written to the kernel log early in the boot
+      - '(\[systemd\s+pid: 1\]|\[kernel\] (\[\s*\d+\.\d+\] )?systemd\[1\]:) (Reached|Stopped) target '
+      # targets of the desktop session
+      - '\[systemd\s+pid: \d+\] (Reached|Stopped) target (gnome-session|graphical-session|org\.gnome\.)'
+      # mounts
+      - '(\[systemd\s+pid: \d+\]|\[kernel\] (\[\s*\d+\.\d+\] )?systemd\[1\]:) ((Mounting|Mounted|Unmounting|Unmounted) (snap-\S+|boot|boot-efi|dev-hugepages|dev-mqueue|proc-sys-fs-binfmt_misc|sys-fs-fuse-connections|sys-kernel-\w+|run-snapd-ns\S*|run-user-\d+-(doc|gvfs))\.mount - |(snap-\S+|boot|boot-efi|dev-hugepages|dev-mqueue|proc-sys-fs-binfmt_misc|sys-fs-fuse-connections|sys-kernel-\w+|run-snapd-ns\S*|run-user-\d+-(doc|gvfs))\.mount: Deactivated successfully\.)'
+      # the same for mounts without a description
+      - '(\[systemd\s+pid: \d+\]|\[kernel\] (\[\s*\d+\.\d+\] )?systemd\[1\]:) (Mounting|Mounted|Unmounting|Unmounted) (boot|boot-efi)\.mount'
+      # sockets
+      - '(\[systemd\s+pid: 1\]|\[kernel\] (\[\s*\d+\.\d+\] )?systemd\[1\]:) ((Listening on|Closed|Starting|Stopping) (avahi-daemon|cups|dbus|dm-event|gpg-agent-ssh|iscsid|lvm2-lvmpolld|lxd-installer|multipathd|snapd|systemd-[\w-]+|uuidd)\.socket - |(avahi-daemon|cups|dbus|dm-event|gpg-agent-ssh|iscsid|lvm2-lvmpolld|lxd-installer|multipathd|snapd|systemd-[\w-]+|uuidd)\.socket: Deactivated successfully\.)'
+      # sockets of the desktop session
+      - '\[systemd\s+pid: \d+\] (Starting|Stopping) (dbus|gpg-agent-ssh)\.socket - '
+      # slices, devices and the end of the boot
+      - '(\[systemd\s+pid: 1\]|\[kernel\] (\[\s*\d+\.\d+\] )?systemd\[1\]:) ((Created|Removed) slice (system-\S+|user)\.slice - |(Found|Expecting) device dev-disk-by\S+\.device - |Startup finished in )'
+  condition: keywords
+level: informational
+category: System Startup
+high_level_event:
+  type: System Boot Targets and Mounts
+  description: "{keys[Message]}"
+reasoning:
+  description: "System Boot Targets and Mounts found in {evidence}"

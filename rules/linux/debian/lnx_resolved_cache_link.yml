@@ -1,0 +1,39 @@
+title: Linux DNS Resolver Cache and Link Update
+id: a5f2bc15-2028-5b45-8061-c66b3b7f5ae4
+status: experimental
+description: Detects systemd-resolved emptying its cache, after a change of the clock or when memory is low, and receiving the DNS settings of a network interface from the network manager (normal system activity)
+references:
+  - https://github.com/systemd/systemd/blob/v255/src/resolve/resolved-manager.c
+  - https://github.com/systemd/systemd/blob/v255/src/resolve/resolved-link-bus.c
+tags:
+  - linux
+  - network
+  - dns
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # also the summary of rsyslog, "message repeated N times: [ ... ]"; Plaso shows a comma as a space
+      - '\[systemd-resolved\s+pid: \d+\] (message repeated \d+ times: \[ )?(Clock change detected\. Flushing caches\.|Flushed all caches\.|Under memory pressure\W+flushing caches\.)'
+      # settings of an interface
+      - '\[systemd-resolved\s+pid: \d+\] \S+: Bus client (set (default route setting|DNS server list|search domain list) to|set default route setting|reset (DNS server|search domain) list)'
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: DNS Resolver Cache and Link Update
+  description: "{keys[Message]}"
+reasoning:
+  description: "DNS Resolver Cache and Link Update found in {evidence}"

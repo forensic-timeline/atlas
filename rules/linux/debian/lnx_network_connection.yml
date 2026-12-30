@@ -1,0 +1,38 @@
+title: Linux Network Connection Activity
+id: 4ad2bfa7-c4e9-58c3-bcc5-2a53e65b39d6
+status: experimental
+description: Detects NetworkManager bringing a network connection up or down (link, DHCP address, state) and avahi-daemon following it for local name discovery (normal activity). Warnings and the audit lines of NetworkManager are not matched.
+references:
+  - https://github.com/NetworkManager/NetworkManager/blob/1.46.0/src/core/devices/nm-device.c
+  - https://github.com/avahi/avahi/blob/v0.8/avahi-core/iface.c
+  - https://github.com/avahi/avahi/blob/v0.8/avahi-core/server.c
+tags:
+  - linux
+  - network
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # NetworkManager
+      - '\[NetworkManager\s+pid: \d+\] <info>\s+\[[\d.]+\] (?!audit: )'
+      # avahi-daemon
+      - '\[avahi-daemon\s+pid: \d+\] (New relevant interface |Interface \S+ no longer relevant|Joining mDNS |Leaving mDNS |Registering new address record |Withdrawing address record |Network interface enumeration completed|Server startup complete|Found user |Successfully (dropped|called) |No service file found |Got SIGTERM|avahi-daemon \S+ (starting up|exiting))'
+  condition: keywords
+level: informational
+category: Network
+high_level_event:
+  type: Network Connection Activity
+  description: "{keys[Message]}"
+reasoning:
+  description: "Network Connection Activity found in {evidence}"

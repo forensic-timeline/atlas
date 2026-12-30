@@ -1,0 +1,47 @@
+title: Linux Sudo Command
+id: d72df016-99b0-5288-9eea-b88d03956a2b
+status: experimental
+description: Detects a command run with sudo, with the user, the folder and the command (normal administration activity). Refused sudo attempts are not matched. A line that a rule for attacks also matches keeps the type of that rule.
+references:
+  - https://www.sudo.ws/docs/man/sudoers.man/
+  - https://github.com/sudo-project/sudo/blob/SUDO_1_9_15p5/lib/eventlog/eventlog.c
+tags:
+  - linux
+  - sudo
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - auth.log
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # the journal also has the process id
+      - '\[sudo(\s+pid: \d+)?\](\s+\[\d+\]:)?\s+\S+ : (TTY=\S+ ; )?PWD=[^;]* ; USER=\S+ ;.*COMMAND='
+  condition: keywords
+level: informational
+category: Privilege Use
+high_level_event:
+  type: Sudo Command
+  description: "{keys[User]} ran '{keys[Command]}' as {keys[Run_As]} in {keys[Working_Directory]}"
+  keys:
+    - name: User
+      source: extract_sudo_user
+    - name: Command
+      source: extract_sudo_command
+    - name: Run_As
+      source: extract_sudo_run_as
+    - name: Working_Directory
+      source: extract_sudo_pwd
+    - name: TTY
+      source: extract_sudo_tty
+reasoning:
+  description: "Sudo Command found in {evidence}"

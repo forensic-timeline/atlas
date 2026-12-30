@@ -1,0 +1,34 @@
+title: Linux Secure Boot Key Sync
+id: 3c07845a-7847-5087-b444-47d75d663756
+status: experimental
+description: Detects sbkeysync, run when the computer starts, listing the Secure Boot keys of the firmware and of the system and the keys still to be added (normal system activity). Every line of sbkeysync is matched, because most lines are only a key or a hash.
+references:
+  - https://manpages.debian.org/bookworm/sbsigntool/sbkeysync.1.en.html
+tags:
+  - linux
+  - boot
+  - secure_boot
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      - '\[sbkeysync\s+pid: \d+\] '
+  condition: keywords
+level: informational
+category: System Startup
+high_level_event:
+  type: Secure Boot Key Sync
+  description: "{keys[Message]}"
+reasoning:
+  description: "Secure Boot Key Sync found in {evidence}"

@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:31:50.422099+00:00,Content Modification Time,LOG,Log File,[NetworkManager  pid: 1195] <info>  [1748226710.3874] dhcp4 (ens160): state changed new lease  address=172.16.168.133  acd pending,text/syslog,EXT:/var/log/syslog.1,-
+2025-05-26T02:31:51.915678+00:00,Content Modification Time,LOG,Systemd journal,kuncen [avahi-daemon  pid: 1049] New relevant interface ens160.IPv6 for mDNS.,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@bc63a2483d2143a6ab069393f95a122d-00000000000091fd-00063600a571a0c4.journal,-

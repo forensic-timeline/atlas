@@ -1,0 +1,37 @@
+title: Linux Audit Record of Services and Sessions
+id: 5bfdee03-3388-5304-952e-0f9fd65038ba
+status: experimental
+description: Detects the records of the Linux audit system about common services of Ubuntu that were started or stopped, and about successful PAM steps of cron, sudo, the login screen and the authentication window (normal system activity). Only the services listed here are matched. Other services, services that matter for security (such as auditd, firewall, SSH and rsyslog), failed steps and other audit records are not matched.
+references:
+  - https://github.com/linux-audit/audit-userspace/blob/master/lib/audit-records.h
+  - https://github.com/linux-audit/audit-userspace/blob/master/lib/msg_typetab.h
+tags:
+  - linux
+  - audit
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # 1130 SERVICE_START, 1131 SERVICE_STOP
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?audit: type=113[01] audit\([\d.:]+\): .*msg=''unit=(ModemManager|NetworkManager|NetworkManager-dispatcher|NetworkManager-wait-online|accounts-daemon|alsa-restore|anacron|apt-daily|apt-daily-upgrade|apt-news|avahi-daemon|blk-availability|colord|console-setup|cups|cups-browsed|dbus|dconf|dmesg|dpkg-db-backup|e2scrub_all|e2scrub_reap|esm-cache|finalrd|fprintd|fstrim|fwupd|fwupd-refresh|gcr-ssh-agent|gdm|geoclue|grub-initrd-fallback|kerneloops|keyboard-setup|kmod-static-nodes|logrotate|lvm2-monitor|man-db|motd-news|multipathd|named|open-vm-tools|packagekit|phpsessionclean|plymouth-quit-wait|plymouth-read-write|plymouth-start|power-profiles-daemon|rtkit-daemon|secureboot-db|session-migration|setvtrgb|snapd|snapd\.seeded|switcheroo-control|sysstat|sysstat-collect|sysstat-summary|systemd-binfmt|systemd-fsckd|systemd-hostnamed|systemd-localed|systemd-logind|systemd-modules-load|systemd-networkd|systemd-networkd-wait-online|systemd-oomd|systemd-random-seed|systemd-remount-fs|systemd-resolved|systemd-sysctl|systemd-timedated|systemd-timesyncd|systemd-tmpfiles-clean|systemd-tmpfiles-setup|systemd-udev-trigger|systemd-update-utmp|systemd-update-utmp-runlevel|systemd-user-sessions|udisks2|update-notifier-download|update-notifier-motd|update-notifier-release|upower|vgauth|wpa_supplicant) comm=\"systemd\" .*res=success'''
+      # 1100 USER_AUTH, 1101 USER_ACCT, 1103 CRED_ACQ, 1104 CRED_DISP, 1105 USER_START, 1106 USER_END, 1110 CRED_REFR
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?audit: type=(110[013456]|1110) audit\([\d.:]+\): .*msg=''op=PAM:\w+ .*exe=\"(/usr/sbin/cron|/usr/bin/sudo|/usr/libexec/gdm-session-worker|/usr/lib/polkit-1/polkit-agent-helper-1)\" .*res=success'''
+  condition: keywords
+level: informational
+category: Audit
+high_level_event:
+  type: Audit Record of Services and Sessions
+  description: "{keys[Message]}"
+reasoning:
+  description: "Audit Record of Services and Sessions found in {evidence}"

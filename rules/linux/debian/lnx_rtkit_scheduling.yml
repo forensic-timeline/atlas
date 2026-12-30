@@ -1,0 +1,35 @@
+title: Linux Realtime Scheduling
+id: 4d6fe241-3b05-5a81-b529-1604e39e6cf7
+status: experimental
+description: Detects rtkit-daemon giving threads of a program, mostly sound and desktop programs, a higher priority (normal desktop activity)
+references:
+  - https://github.com/heftig/rtkit/blob/master/rtkit-daemon.c
+tags:
+  - linux
+  - service
+  - desktop
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # also the summary of rsyslog, "message repeated N times: [ ... ]"
+      - '\[rtkit-daemon\s+pid: \d+\] (message repeated \d+ times: \[ )?(Supervising \d+ threads of |Successfully (made thread |called chroot|dropped privileges|limited resources)|Running\.|Canary thread running|Watchdog thread running)'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Realtime Scheduling
+  description: "{keys[Message]}"
+reasoning:
+  description: "Realtime Scheduling found in {evidence}"

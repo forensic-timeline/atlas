@@ -1,19 +1,21 @@
 title: Linux Network Interface Configuration
 id: 0eed36a7-c02d-4b3f-9112-45f5bb114876
 status: experimental
-description: Detects systemd-networkd configuring the network interfaces (links found, interface configured, IPv4 address and gateway received by DHCP, IPv6 link-local address) and systemd-hostnamed changing the host name, e.g. to the name given by DHCP (normal system activity)
+description: Detects systemd-networkd configuring the network interfaces (links found, interface configured, IPv4 address and gateway received by DHCP, IPv6 link-local address), a network link going up or down, and systemd-hostnamed changing the host name, e.g. to the name given by DHCP (normal system activity)
 references:
   - https://github.com/systemd/systemd/blob/v237/src/network/networkd.c
   - https://github.com/systemd/systemd/blob/v237/src/network/networkd-link.c
   - https://github.com/systemd/systemd/blob/v237/src/network/networkd-dhcp4.c
   - https://github.com/systemd/systemd/blob/v237/src/hostname/hostnamed.c
+  - https://github.com/systemd/systemd/blob/v255/src/network/networkd-link.c
+  - https://github.com/torvalds/linux/blob/v6.8/drivers/net/ethernet/intel/e1000e/netdev.c
 tags:
   - linux
   - network
   - systemd
 author: yasirutomo
 date: 2026/12/21
-modified: 2026/12/21
+modified: 2026/12/30
 logsource:
   product: linux
   service:
@@ -29,6 +31,10 @@ detection:
       # networkd.c "Enumeration completed"; networkd-link.c "Configured", "Gained IPv6LL",
       # "IPv6 successfully %sd" (enabled); networkd-dhcp4.c "DHCPv4 address %u.%u.%u.%u/%u via %u.%u.%u.%u"
       - '\[systemd-networkd\s+pid: \d+\] (Enumeration completed|\S+: (Configured|Gained IPv6LL|IPv6 successfully enabled|DHCPv4 address \S+))'
+      # networkd-link.c, link up or down
+      - '\[systemd-networkd\s+pid: \d+\] \S+: (Link (UP|DOWN)|(Gained|Lost) carrier|DHCPv4 lease lost|DHCPv6 lease lost|Configuring with )'
+      # e1000e netdev.c, link of the network card
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?e1000e [0-9a-f:.]+ \S+: NIC Link is (Up|Down)'
       # hostnamed.c "Changed host name to '%s'"
       - "\\[systemd-hostnamed\\s+pid: \\d+\\] Changed host name to '"
   condition: keywords

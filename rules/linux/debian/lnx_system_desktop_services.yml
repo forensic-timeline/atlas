@@ -1,0 +1,42 @@
+title: Linux System and Desktop Service Start and Stop
+id: 6685820d-a040-53d3-b2b0-889a68e8cb7b
+status: experimental
+description: Detects systemd starting and stopping common services and timers of Ubuntu and of the GNOME desktop, such as sound, printing, network manager and package news (normal system activity). Only the units listed here are matched. Services that matter for security or remote access (firewall, AppArmor, rsyslog, cron, SSH, FTP, VPN, remote desktop, automatic upgrades) are left out on purpose.
+references:
+  - https://github.com/systemd/systemd/blob/v255/src/core/unit.c
+  - https://github.com/systemd/systemd/blob/v255/src/core/service.c
+tags:
+  - linux
+  - service
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # services of the system
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?((accounts-daemon|alsa-restore|anacron|apt-news|avahi-daemon|blk-availability|colord|console-setup|cups|cups-browsed|dbus|dconf|dmesg|e2scrub_reap|esm-cache|finalrd|fprintd|gcr-ssh-agent|gdm|geoclue|grub-initrd-fallback|kerneloops|keyboard-setup|kmod-static-nodes|lvm2-monitor|ModemManager|multipathd|NetworkManager|NetworkManager-dispatcher|NetworkManager-wait-online|open-vm-tools|packagekit|plymouth-quit-wait|plymouth-read-write|power-profiles-daemon|rtkit-daemon|secureboot-db|session-migration|setvtrgb|snapd|snapd\.seeded|switcheroo-control|sysstat|sysstat-collect|udisks2|update-notifier-release|upower|vgauth|wpa_supplicant)\.service)( - |: Deactivated successfully\.|: Consumed )'
+      # services of systemd itself
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?(systemd-(binfmt|fsckd|localed|logind|modules-load|networkd|networkd-wait-online|oomd|random-seed|remount-fs|sysctl|timedated|udev-trigger|update-utmp|update-utmp-runlevel|user-sessions)\.service|systemd-fsck@\S+\.service|systemd-tmpfiles-setup(-dev|-dev-early)?\.service|modprobe@\w+\.service)( - |: Deactivated successfully\.|: Consumed )'
+      # services of the desktop
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?((evolution-addressbook-factory|evolution-calendar-factory|evolution-source-registry|filter-chain|gnome-initial-setup-copy-worker|gnome-initial-setup-first-login|gnome-keyring-daemon|gnome-session-manager@ubuntu|gnome-session-monitor|gnome-session-signal-init|gnome-terminal-server|gvfs-daemon|gvfs-metadata|org\.freedesktop\.IBus\.session\.GNOME|org\.gnome\.Shell@wayland|pipewire|pipewire-pulse|tracker-miner-fs-3|ubuntu-advantage-desktop-daemon|wireplumber|xdg-desktop-portal|xdg-desktop-portal-gnome|xdg-desktop-portal-gtk|xdg-desktop-portal-rewrite-launchers|xdg-document-portal|xdg-permission-store)\.service|org\.gnome\.SettingsDaemon\.\w+\.service|gvfs-\w+-volume-monitor\.service)( - |: Deactivated successfully\.|: Consumed )'
+      # timers and paths
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?((anacron|apt-daily|apt-daily-upgrade|dpkg-db-backup|e2scrub_all|fstrim|fwupd-refresh|launchpadlib-cache-clean|logrotate|man-db|motd-news|phpsessionclean|sysstat-collect|sysstat-summary|systemd-tmpfiles-clean|update-notifier-download|update-notifier-motd)\.timer|(cups|ubuntu-report|whoopsie|update-notifier-crash|update-notifier-release)\.path)( - |: Deactivated successfully\.|: Consumed )'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: System and Desktop Service Start and Stop
+  description: "{keys[Message]}"
+reasoning:
+  description: "System and Desktop Service Start and Stop found in {evidence}"

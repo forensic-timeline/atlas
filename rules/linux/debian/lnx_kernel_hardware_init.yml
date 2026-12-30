@@ -1,0 +1,53 @@
+title: Linux Kernel Hardware Initialization
+id: ca1c4695-6c70-572d-8b1a-296402c8d044
+status: experimental
+description: Detects the messages of the kernel while it finds and sets up the hardware, mostly when the computer starts (processor, memory, firmware tables, PCI bus, disk controllers and built-in USB controllers; normal system activity). USB devices that are plugged in, AppArmor and audit messages, network link changes and promiscuous mode are not matched.
+references:
+  - https://github.com/torvalds/linux/blob/v6.8/drivers/pci/probe.c
+  - https://github.com/torvalds/linux/blob/v6.8/drivers/pci/setup-bus.c
+  - https://github.com/torvalds/linux/blob/v6.8/drivers/ata/libata-core.c
+tags:
+  - linux
+  - kernel
+  - boot
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # PCI bus
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(pci [0-9a-f]{4}:|pcieport |pci_bus |acpiphp: |shpchp: |PCI host bridge to bus |PCI: |vgaarb: )'
+      # disk controllers and disks, without errors
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(ata\d+: SATA (max|link) |ata\d+\.\d+: (ATA-|ATAPI: |configured for )|ahci |scsi host\d+: |SCSI subsystem initialized|libata version |nvme nvme\d+: (pci function |\d+/\d+/\d+ ))'
+      # firmware tables, processor, memory and timers
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(ACPI: |acpi PNP|efi: |SMBIOS |DMI: |psci: |GICv\d|CPU features: |CPU\d+: |CPU: |Detected \S+ I-cache|smp: |SMP: |NUMA: |HugeTLB: |Zone ranges:|Movable zone start|Early memory node ranges|Initmem setup node|  node   \d+: |Memory: |SLUB: |rcu: |clocksource: |sched_clock: |arch_timer: |thermal_sys: |cpuidle: |iommu: )'
+      # start of the kernel
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(Booting Linux on physical CPU|Linux version \d|Run /init as init process|Freeing unused kernel memory)'
+      # USB controllers of the computer, not the devices plugged in
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(usbcore: registered |usb usb\d+: |hub \d+-0:|(xhci_hcd|ehci-pci|uhci_hcd) [0-9a-f]{4}:)'
+      # start of the parts of the kernel (network, file systems, security modules, keys)
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(\s*node   \d+: \[mem |NET: Registered |NetLabel: |[\w -]+ hash table entries: |TCP: Hash tables configured|VFS: |LSM: initializing|landlock: |Yama: |AppArmor: AppArmor |evm: |ima: |integrity: |secureboot: |Loaded X\.509 cert |Loading compiled-in |cfg80211: Loading compiled-in |blacklist: |Key type |Asymmetric key parser |Initialise system trusted keyrings|device-mapper: |squashfs: version |fuse: init |Btrfs loaded|loop: module loaded|io scheduler |Block layer SCSI generic|Trying to unpack rootfs|Freeing initrd memory)'
+      # memory, processor and timers
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(Kernel command line: |KASLR |percpu: |pcpu-alloc: |Policy zone: |Fallback order for Node|Built \d+ zonelists|mem auto-init: |cma: |DMA: |software IO TLB: |workingset: |zbud: |ftrace: |alternatives: |Modules: \d+ pages in range|NR_IRQS: |Root IRQ handler: |RCU Tasks|Dynamic Preempt: |Calibrating delay loop|pid_max: |ASID allocator |hw-breakpoint: |setend instruction|Remapping and enabling EFI|Checked W\+X mappings|devtmpfs: |random: crng init done|printk: |raid6: |xor: |async_tx: |kvm \[)'
+      # drivers of built-in devices
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(efivars: |pstore: |rtc-efi |pinctrl core: |clk: |pnp: |system 00:|scmi_core: |mctp: |EDAC MC: |PTP clock support|pps_core: |Serial: |msm_serial: |SuperH |i2c_dev: |mousedev: |ledtrig-cpu: |tun: Universal|PPP generic driver|drop_monitor: Initializing|Segment Routing with IPv6|In-situ OAM|hid: raw HID|usbhid: USB HID core|cdrom: |sr \d+:\d+:\d+:\d+: |mc: Linux media|videodev: Linux video|registered taskstats|Console: |fbcon: |simple-framebuffer |\[drm\] Initialized |vmwgfx |vmw_vmci |VMCI host device|snd_hda_\w+ |input: HD-Audio )'
+      # start of the network card, link changes are matched by lnx_networkd_link_config
+      - '\[kernel\] (\[\s*\d+\.\d+\] )?(e1000e: |e1000e [0-9a-f:.]+: Interrupt Throttling|e1000e [0-9a-f:.]+ \S+( \(uninitialized\))?: (registered PHC clock|\(PCI Express:|Intel\(R\) PRO|MAC: \d|renamed from ))'
+  condition: keywords
+level: informational
+category: System Startup
+high_level_event:
+  type: Kernel Hardware Initialization
+  description: "{keys[Message]}"
+reasoning:
+  description: "Kernel Hardware Initialization found in {evidence}"

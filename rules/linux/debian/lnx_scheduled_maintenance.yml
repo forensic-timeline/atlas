@@ -1,0 +1,41 @@
+title: Linux Scheduled System Maintenance
+id: 8b8c19b3-54c5-523e-b310-3654be7e7a5f
+status: experimental
+description: Detects the daily and weekly maintenance jobs of Ubuntu run by systemd, such as the refresh of the firmware list (fwupd), the rotation of log files, the backup of the package database and the update of the manual pages (normal system activity). The start of the daily APT and message of the day jobs is matched by lnx_apt_daily and lnx_motd_service.
+references:
+  - https://github.com/fwupd/fwupd/blob/1.9.16/data/motd/fwupd-refresh.service.in
+  - https://github.com/logrotate/logrotate/blob/3.21.0/examples/logrotate.service
+  - https://github.com/systemd/systemd/blob/v255/src/core/unit.c
+tags:
+  - linux
+  - service
+  - systemd
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: linux
+  service:
+    - systemd_journal
+    - syslog
+  os:
+    - debian
+    - ubuntu
+    - kali
+detection:
+  keywords:
+    '|re':
+      # start and end of the job
+      - '\[systemd\s+pid: \d+\] ((Starting|Started|Stopping|Stopped|Finished) )?((dpkg-db-backup|e2scrub_all|fwupd|fwupd-refresh|logrotate|man-db|sysstat-summary|update-notifier-motd)\.service)( - |: Deactivated successfully\.|: Consumed )'
+      # end of the jobs whose start another rule matches
+      - '\[systemd\s+pid: \d+\] ((apt-daily|apt-daily-upgrade|motd-news)\.service: (Deactivated successfully\.|Consumed )|update-notifier-download\.service: Consumed )'
+      # result of the firmware list refresh
+      - '\[fwupdmgr\s+pid: \d+\] (Updating lvfs|Successfully downloaded new metadata: )'
+  condition: keywords
+level: informational
+category: System Maintenance
+high_level_event:
+  type: Scheduled System Maintenance
+  description: "{keys[Message]}"
+reasoning:
+  description: "Scheduled System Maintenance found in {evidence}"

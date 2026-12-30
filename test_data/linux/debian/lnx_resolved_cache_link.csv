@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-04-02T19:38:01.372198+00:00,Content Modification Time,LOG,Log File,[systemd-resolved  pid: 860] Clock change detected. Flushing caches.,text/syslog,GZIP:/var/log/syslog.4.gz,-
+2025-05-22T08:41:46.942865+00:00,Content Modification Time,LOG,Systemd journal,kuncen [systemd-resolved  pid: 877] ens160: Bus client set DNS server list to: 172.16.168.2,systemd_journal,EXT:/var/log/journal/e3e606ddd31a476e9e1cfb6169388a31/system@f41f2c11b33f46ce87ee5c5593c97ddb-0000000000005df1-00063564e7817983.journal,-
