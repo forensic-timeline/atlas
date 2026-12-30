@@ -1,0 +1,36 @@
+title: Windows Process Exited
+id: 0d02a9bf-e203-4c57-9d78-7f997466889c
+status: experimental
+description: Detects Windows Security event 4689 (A process has exited), logged when the Audit Process Termination subcategory is enabled. Normal system/user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4689
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - program_execution
+  - process_termination
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4689
+# Example message: [4689 / 0x1251] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-21-3457937927-2839227994-823803824-1104'  'dadmin'  'CONTOSO'  '0x0000000000031365'  '0x00000000'  '0x0000000000000fb0'  'C:\\Windows\\System32\\notepad.exe'] Computer Name: DC01.contoso.local Record Number: 187030 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4689 / 0x1251\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Program Execution
+high_level_event:
+  type: Process Termination
+  description: "A process has exited (Security event 4689)"
+reasoning:
+  description: "Security event 4689 (A process has exited) found in {evidence}"

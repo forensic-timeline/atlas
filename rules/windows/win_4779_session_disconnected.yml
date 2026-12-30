@@ -1,0 +1,36 @@
+title: Windows Session Disconnected
+id: eb0e3587-00b6-43f0-93d7-ea5bd2eea12a
+status: experimental
+description: Detects Windows Security event 4779 (A session was disconnected from a Window Station), logged when a user disconnects from a Remote Desktop session or switches away from a desktop with Fast User Switching. Normal user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4779
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - authentication
+  - remote_desktop
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4779
+# Example message: [4779 / 0x12ab] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['ladmin'  'CONTOSO'  '0x00000000001e01f6'  'RDP-Tcp#3'  'WIN81'  '10.0.0.100'] Computer Name: DC01.contoso.local Record Number: 237646 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4779 / 0x12ab\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Authentication
+high_level_event:
+  type: Session Disconnected
+  description: "A session was disconnected from a Window Station (Security event 4779)"
+reasoning:
+  description: "Security event 4779 (A session was disconnected from a Window Station) found in {evidence}"

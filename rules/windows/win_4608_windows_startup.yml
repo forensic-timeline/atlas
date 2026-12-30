@@ -1,0 +1,35 @@
+title: Windows Startup
+id: e3d0113d-e56e-453e-99fb-1c58a09f5848
+status: experimental
+description: Detects Windows Security event 4608 (Windows is starting up), logged when the LSASS.EXE process starts during the startup of the operating system (normal system activity)
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4608
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - startup
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4608
+# Example message: [4608 / 0x1200] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: [] Computer Name: DC01.contoso.local Record Number: 1101704 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4608 / 0x1200\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Power Management
+high_level_event:
+  type: Windows Startup
+  description: "Windows is starting up (Security event 4608)"
+reasoning:
+  description: "Security event 4608 (Windows is starting up) found in {evidence}"

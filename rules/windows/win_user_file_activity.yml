@@ -1,0 +1,37 @@
+title: Windows User File Activity
+id: a513c782-7571-45f6-bf2a-46f2e3686717
+status: experimental
+description: Detects a file system timestamp (creation, last access, content or metadata modification) of a file in the Downloads, Desktop, Documents or Pictures folder of a user or of the Public profile. The timestamp shows that the file was present, not which user or program used it, and the last access time can also be changed by the system. Normal system/user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid
+  - https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/filestat.py
+tags:
+  - windows
+  - file_activity
+  - user_folder
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  category: file_event
+  service: filestat
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: NTFS:\Users\User\Downloads\Firefox Installer.exe Type: file
+# Example message: NTFS:\Users\Public\Desktop\Firefox.lnk Type: file
+detection:
+  keywords:
+    '|re':
+      # a file (not a folder) in a user folder, also in a subfolder; desktop.ini is written by Windows itself
+      - 'Time-FILE \w+:\\Users\\[^\\]+\\(Downloads|Desktop|Documents|Pictures)\\(?!(.*\\)?(?i:desktop\.ini) Type:).+ Type: file FILE-File stat-filestat$'
+  condition: keywords
+level: informational
+category: File Activity
+high_level_event:
+  type: User File Activity
+  description: "{keys[Message]}"
+reasoning:
+  description: "File in a user folder found in {evidence}"

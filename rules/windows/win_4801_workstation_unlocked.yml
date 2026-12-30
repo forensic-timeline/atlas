@@ -1,0 +1,36 @@
+title: Windows Workstation Unlocked
+id: b4a6a3c1-7e90-498b-ae2e-7ef3f32a201e
+status: experimental
+description: Detects Windows Security event 4801 (The workstation was unlocked), i.e. a user unlocked the screen (normal user activity)
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4801
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - authentication
+  - screen_lock
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4801
+# Example message: [4801 / 0x12c1] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-21-3457937927-2839227994-823803824-1104'  'dadmin'  'CONTOSO'  '0x00000000000759a9'  '3'] Computer Name: DC01.contoso.local Record Number: 237657 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4801 / 0x12c1\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Authentication
+high_level_event:
+  type: Workstation Unlocked
+  description: "The workstation was unlocked (Security event 4801)"
+reasoning:
+  description: "Security event 4801 (The workstation was unlocked) found in {evidence}"

@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2023-12-26 00:44:03.446946+00:00,Previous Last Time Executed,LOG,WinPrefetch,Prefetch [FIREFOX.EXE] was executed - run count 14 path hints: \PROGRAM FILES\MOZILLA FIREFOX\FIREFOX.EXE hash: 0x25FC0A66 volume: 1 [serial number: 0x5CE1DF5A  device path: \VOLUME{01da182ce1985a64-5ce1df5a}],prefetch,NTFS:\Windows\Prefetch\FIREFOX.EXE-25FC0A66.pf,-
+2023-12-26 00:44:19.115439+00:00,Last Time Executed,REG,Background Activity Moderator Registry Key,\Device\HarddiskVolume4\Users\User\AppData\Local\Temp\7zSC2993177\setup-stub.exe [S-1-5-21-2701124392-30314147-1419915659-1000],winreg/bam,NTFS:\Windows\System32\config\SYSTEM,-

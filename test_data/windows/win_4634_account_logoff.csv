@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2015-09-09 02:27:57.877205+00:00,Content Modification Time,EVT,WinEVTX,[4634 / 0x121a] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-90-1'  'DWM-1'  'Window Manager'  '0x00000000001a0992'  '2'] Computer Name: DC01.contoso.local Record Number: 230019 Event Level: 0,winevtx,NTFS:\Windows\System32\winevt\Logs\Security.evtx,-

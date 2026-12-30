@@ -1,0 +1,37 @@
+title: Windows Service Installed
+id: 80fccc0a-a5e5-4a5c-999f-d74c3966b954
+status: experimental
+description: Detects Windows System event 7045 of the Service Control Manager (A service was installed in the system), logged when software or a driver registers a new service. Common during software installation, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs
+  - https://learn.microsoft.com/en-us/defender-for-identity/deploy/configure-windows-event-collection
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - service
+  - software_installation
+  - system_log
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: system
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [7045 / 0x1b85] Provider identifier: {555908d1-a6d7-4695-8e1e-26931d2012f4} Source Name: Service Control Manager Strings: ['Mozilla Maintenance Service'  '"C:\\Program Files (x86)\\Mozilla Maintenance Service\\maintenanceservice.exe"'  'user mode service'  'demand start'  'LocalSystem'] Computer Name: WinDev2311Eval Record Number: 1895 Event Level: 4
+detection:
+  keywords:
+    '|all|re':
+      - '\[7045 / 0x1b85\] Provider identifier: \{555908d1-a6d7-4695-8e1e-26931d2012f4\}'
+      - 'Source Name: Service Control Manager '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Service
+high_level_event:
+  type: Service Installation
+  description: "A service was installed in the system (System event 7045)"
+reasoning:
+  description: "System event 7045 (A service was installed in the system) found in {evidence}"

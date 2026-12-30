@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2023-12-26 00:43:08.117656+00:00,Content Modification Time,EVT,WinEVTX,"[7045 / 0x1b85] Provider identifier: {555908d1-a6d7-4695-8e1e-26931d2012f4} Source Name: Service Control Manager Strings: ['Mozilla Maintenance Service'  '""C:\\Program Files (x86)\\Mozilla Maintenance Service\\maintenanceservice.exe""'  'user mode service'  'demand start'  'LocalSystem'] Computer Name: WinDev2311Eval Record Number: 1895 Event Level: 4",winevtx,NTFS:\Windows\System32\winevt\Logs\System.evtx,-

@@ -3,18 +3,17 @@
 Atlas of events: Sigma-style rules for reconstructing high-level forensic events
 from [Plaso](https://github.com/log2timeline/plaso) CSV timelines.
 
-The atlas covers both **threat** events (e.g. web shell activity, authentication
-failures) and **normal** user activity (e.g. launching a browser, a web search).
-Rules for normal activity use a neutral title, `level: informational` and
-non-attack tags/category.
+The atlas covers **normal** system and user activity (e.g. a logon, launching a
+browser, a web search, a scheduled job). Rules use a neutral title,
+`level: informational` and non-attack tags/category.
 
 ## Repository layout
 
 ```
 atlas/
 ├── rules/                  # the rules (*.yml)
-│   ├── linux/debian/...
-│   └── windows/            # flat folder, grouped by file name prefix
+│   ├── linux/debian/       # flat folder, file names start with lnx_
+│   └── windows/            # flat folder, file names start with win_
 ├── test_data/              # one CSV per rule, same relative path as the rule
 ├── tests/                  # one unit test per rule, same relative path as the rule
 │   ├── test_lib.py         # shared test helpers (RuleTestCase)
@@ -31,6 +30,10 @@ For a rule `rules/<path>/<name>.yml` the matching files are:
 | `rules/<path>/<name>.yml` | the rule |
 | `test_data/<path>/<name>.csv` | log rows the rule must detect |
 | `tests/<path>/<name>.py` | unit test of the rule |
+
+The Linux and the Windows folder can each be used on their own. A rule that
+applies to both, such as a web visit, therefore exists in both folders
+(`lnx_web_visit.yml` and `win_web_visit.yml`); keep the two versions in step.
 
 Example: `rules/windows/win_cmd_launch_prefetch.yml`,
 `test_data/windows/win_cmd_launch_prefetch.csv`,
@@ -60,6 +63,9 @@ python tools/sigmadft_label.py -i timeline.csv -o timeline_labeled.csv
 
 # use another rules directory
 python tools/sigmadft_label.py -i timeline.csv -o timeline_labeled.csv -r path/to/rules
+
+# only the Windows rules
+python tools/sigmadft_label.py -i timeline.csv -o timeline_labeled.csv -r rules/windows
 ```
 
 Example output (last column added):
@@ -113,11 +119,10 @@ detection:
 `logsource` is not used for filtering; `condition` is only used with keyword
 groups.
 
-Rules under `rules/linux/debian/web/` that look for shell commands in HTTP
-requests (`web_req_with_cmd_*`, `web_lfi`) match the payload decoded by
-`sigmadft -d` (appended to the message as `[DECODED: ...]`). Their test data
-keeps the original message, and the test decodes it with
-`test_lib.DecodeRows()` before matching.
+With `sigmadft -d` a decoded payload is appended to the message as
+`[DECODED: ...]`, so a rule can match it or exclude it
+(`lnx_apache_web_page_request`). Test data keeps the original message;
+`test_lib.DecodeRows()` can decode it in a test before matching.
 
 ## Adding a rule
 
@@ -133,8 +138,15 @@ existing rules as examples). Generate a new `id` (UUID v4), e.g.:
 python -c "import uuid; print(uuid.uuid4())"
 ```
 
-If the rule uses a key whose `source` does not exist yet, add an extractor
-function with that exact name to SigmaDFT `sigmadft/utils/util.py`.
+Name a Windows rule that is based on an event ID documented by Microsoft
+`win_<EventID>_<description>.yml`, otherwise name it after what it detects. If the
+rule applies to both Linux and Windows, add it to both folders.
+
+`high_level_event.keys` is optional: without it SigmaDFT fills generic keys for the
+type of log (`Process`, `PID` and `Message` for syslog; the request fields for web
+logs; `Message` for other logs). If the rule does list a key whose `source` does not
+exist yet, add an extractor function with that exact name to SigmaDFT
+`src/sigmadft/analyses/detection/extractors.py`.
 
 ### 2. Add test data
 
@@ -198,21 +210,17 @@ if __name__ == '__main__':
 - Add `testNoMatch` when the rule has a known false positive (or a pattern
   that was tightened). Put the real log rows that must **not** match directly
   in the test, with a comment on where they come from. Example from
-  `tests/linux/debian/linux/custom_susp/lnx_user_add.py`:
+  `tests/linux/debian/lnx_youtube_watch.py`:
 
   ```python
   def testNoMatch(self):
-    """Tests that a sudo command merely mentioning useradd does not match."""
-    rule = self._LoadRule(['linux', 'debian', 'linux', 'custom_susp', 'lnx_user_add.yml'])
+    """Tests that a page visited from a /watch URL does not match."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_youtube_watch.yml'])
 
-    # Source: 06-user_creation_modification.csv (https://zenodo.org/records/15708611)
+    # Source: dataset/linux/full/timeline_full.csv
+    # (https://zenodo.org/records/15708611)
     rows = [
-        ['2025-05-26T03:00:50.187732+00:00', 'Content Modification Time', 'LOG',
-         'Log File',
-         '[sudo] kenny : TTY=pts/0 ; PWD=/home/kenny ; USER=root ; '
-         'COMMAND=/usr/bin/grep -E \'useradd|new user|new account|added.*group\' '
-         '/var/log/auth.log',
-         'text/syslog', 'EXT:/var/log/auth.log.1', '-']]
+        ['2025-05-26T02:39:00.505294+00:00', 'Last Visited Time', 'WEBHIST', ...]]
 
     self.CheckRuleNotMatches(rule, rows)
   ```

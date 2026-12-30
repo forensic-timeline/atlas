@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2015-08-27 17:13:01.826339+00:00,Content Modification Time,EVT,WinEVTX,[4689 / 0x1251] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-21-3457937927-2839227994-823803824-1104'  'dadmin'  'CONTOSO'  '0x0000000000031365'  '0x00000000'  '0x0000000000000fb0'  'C:\\Windows\\System32\\notepad.exe'] Computer Name: DC01.contoso.local Record Number: 187030 Event Level: 0,winevtx,NTFS:\Windows\System32\winevt\Logs\Security.evtx,-

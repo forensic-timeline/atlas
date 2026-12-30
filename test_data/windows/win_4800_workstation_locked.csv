@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2015-09-10 23:47:02.430644+00:00,Content Modification Time,EVT,WinEVTX,[4800 / 0x12c0] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-21-3457937927-2839227994-823803824-1104'  'dadmin'  'CONTOSO'  '0x00000000000759a9'  '3'] Computer Name: DC01.contoso.local Record Number: 237655 Event Level: 0,winevtx,NTFS:\Windows\System32\winevt\Logs\Security.evtx,-

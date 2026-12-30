@@ -63,6 +63,31 @@ class LnxApacheWebPageRequestRuleTest(test_lib.RuleTestCase):
 
     self.CheckRuleMatches(rule, rows)
 
+  def testMatchUnreadableDecodedText(self):
+    """Tests browser requests with a value that sigmadft -d wrongly decodes as base64."""
+    rule = self._LoadRule(['linux', 'debian', 'lnx_apache_web_page_request.yml'])
+
+    # Source: AIT-LDS v2 host santos (events 825 and 844), message as written by sigmadft -d.
+    rows = [
+        ['2022-01-14T12:10:11.000000+00:00',
+         'Recorded Time',
+         'LOG',
+         'Apache Access Log',
+         'http_request: GET /wp-includes/js/dist/dom-ready.min.js?ver=71883072590656bf22c74c7b887df3dd HTTP/1.1 from: 172.21.128.119 code: 200 referer: https://intranet.smith.santos.com/wp-admin/ user_agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0 [DECODED: \ufffd_<\ufffdN\ufffd\ufffd\ufffd:\ufffd\ufffd\ufffdg;\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\x7fw]]',
+         'text/apache_access',
+         'OS:/var/log/apache2/access.log',
+         '-'],
+        ['2022-01-14T12:10:12.000000+00:00',
+         'Recorded Time',
+         'LOG',
+         'Apache Access Log',
+         'http_request: GET /wp-admin/admin-ajax.php?action=dashboard-widgets&widget=dashboard_primary&pagenow=dashboard HTTP/1.1 from: 172.21.128.119 code: 200 referer: https://intranet.smith.santos.com/wp-admin/ user_agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0 [DECODED: u\ufffd!n\ufffd\ufffdw\x08\ufffd\ufffd\ufffdl]',
+         'text/apache_access',
+         'OS:/var/log/apache2/access.log',
+         '-']]
+
+    self.CheckRuleMatches(rule, rows)
+
   def testNoMatchWordPressUserAgent(self):
     """Tests other requests that use a WordPress user agent."""
     rule = self._LoadRule(['linux', 'debian', 'lnx_apache_web_page_request.yml'])

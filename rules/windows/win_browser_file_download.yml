@@ -1,0 +1,42 @@
+title: Browser File Download
+id: 1b0e6f0a-3f0d-4b7c-8a43-6e2c5d9f1a57
+status: experimental
+description: Detects a file downloaded with a Chromium based browser (Microsoft Edge, Google Chrome) based on the downloads stored in its history database. Normal user activity, not a threat indicator on its own.
+references:
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/sqlite_plugins/chrome_history.py
+  - https://github.com/log2timeline/plaso/blob/main/plaso/data/formatters/chrome.yaml
+tags:
+  - windows
+  - web_browsing
+  - file_download
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service:
+    - sqlite/chrome_27_history
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: https://cdn.stubdownloader.services.mozilla.com/builds/firefox-stub/en-US/win/ef5a2910edab879b9d22df3dbd331af666fa69b040641e1e053b2ea6ca113d26/Firefox%20Installer.exe (C:\Users\User\Downloads\Firefox Installer.exe). State: Complete. Received 349976 of 349976 bytes. Interrupt Reason: No Interrupt - Success. Danger Type: Content May Be Malicious - (eg: extension is exe but Safe Browsing has not finished checking the content).
+detection:
+  keywords:
+    '|re':
+      # downloaded URL, path of the saved file, state and size
+      - '-WEBHIST https?://.* \(.*\)\. State: .*Received \d+ of \d+ bytes.*-sqlite/chrome_\d+_history$'
+  condition: keywords
+level: informational
+category: Web
+high_level_event:
+  type: File Download
+  description: File Download from {keys[Domain]}
+  keys:
+    - name: Browser
+      source: get_browser
+    - name: URL
+      source: extract_url
+    - name: Domain
+      source: extract_domain_from_url
+reasoning:
+  description: "File download found in {evidence}"

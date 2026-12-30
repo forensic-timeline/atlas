@@ -1,0 +1,43 @@
+title: Browser Cache
+id: a52837d6-dd01-4061-91fa-f54e374a080d
+status: experimental
+description: Detects a file stored in the cache of a Chromium based browser. Cached files are often images, scripts or advertisements in a page, so they do not prove that the user visited the site.
+references:
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/chrome_cache.py
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+tags:
+  - web_browsing
+  - cache
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product:
+    - firefox
+    - chromium
+  service:
+    - chrome_cache
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: Original URL: https://www.bing.com/bloomfilterfiles/ExpandedDomainsFilterGlobal.json
+detection:
+  keywords:
+    '|re':
+      # by parser name: some entries have no URL
+      - 'WEBHIST-.*-chrome_cache$'
+  condition: keywords
+level: informational
+category: Web
+high_level_event:
+  type: Browser Cache
+  description: "File cached by {keys[Browser]}"
+  keys:
+    - name: Browser
+      source: get_browser
+    - name: URL
+      source: extract_url
+    - name: Domain
+      source: extract_domain_from_url
+reasoning:
+  description: "Browser Cache found in {evidence}"

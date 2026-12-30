@@ -1,0 +1,36 @@
+title: Windows Shutdown or Restart Initiated
+id: 341f7ab5-cdcc-4e0c-b218-6020c42609d4
+status: experimental
+description: Detects Windows System event 1074 of User32 (a process has initiated the restart, shutdown or power off of the computer on behalf of a user), logged for a planned shutdown or restart (normal system/user activity)
+references:
+  - https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - shutdown
+  - restart
+  - system_log
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: system
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [1074 / 0x0432] Provider identifier: {b0aa8734-56f7-41cc-b2f4-de228e98b946} Source Name: User32 Strings: ['C:\\Windows\\System32\\RuntimeBroker.exe (WINDEV2311EVAL)'  'WINDEV2311EVAL'  'Other (Unplanned)'  '0x0'  'power off'  None  'WINDEV2311EVAL\\User'] Computer Name: WinDev2311Eval Record Number: 1896 Event Level: 4
+detection:
+  keywords:
+    '|all|re':
+      - '\[1074 / 0x0432\] Provider identifier: \{b0aa8734-56f7-41cc-b2f4-de228e98b946\}'
+      - 'Source Name: User32 '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Power Management
+high_level_event:
+  type: System Shutdown or Restart
+  description: "A process has initiated the shutdown or restart of the computer (System event 1074)"
+reasoning:
+  description: "System event 1074 (A process has initiated the shutdown or restart of the computer) found in {evidence}"

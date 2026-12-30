@@ -1,0 +1,36 @@
+title: Windows Account Logged Off
+id: 2be002c9-85fd-4022-b52a-ae178e6ad7aa
+status: experimental
+description: Detects Windows Security event 4634 (An account was logged off), logged when a logon session of any logon type ends and no longer exists (normal system/user activity)
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4634
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - authentication
+  - logoff
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4634
+# Example message: [4634 / 0x121a] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-90-1'  'DWM-1'  'Window Manager'  '0x00000000001a0992'  '2'] Computer Name: DC01.contoso.local Record Number: 230019 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4634 / 0x121a\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Authentication
+high_level_event:
+  type: Windows Logoff
+  description: "An account was logged off (Security event 4634)"
+reasoning:
+  description: "Security event 4634 (An account was logged off) found in {evidence}"

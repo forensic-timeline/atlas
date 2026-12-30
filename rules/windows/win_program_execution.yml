@@ -1,0 +1,52 @@
+title: Windows Program Execution
+id: 5f0c1c1e-6d0b-4c39-9a57-0e6f6d1b7a42
+status: experimental
+description: Detects the execution of any program based on the Windows artifacts that store a last execution time, i.e. Prefetch, Background Activity Moderator (BAM), UserAssist and the Program Compatibility Assistant (PCA) log. Normal system/user activity, not a threat indicator on its own.
+references:
+  - https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/final/en-us/microsoft-brand/documents/IR-Guidebook-Final.pdf
+  - https://github.com/libyal/libscca/blob/main/documentation/Windows%20Prefetch%20File%20(PF)%20format.asciidoc
+  - https://winreg-kb.readthedocs.io/en/latest/sources/system-keys/Background-activity-moderator.html
+  - https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/User-assist.html
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winpca.py
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - program_execution
+  - prefetch
+  - bam
+  - userassist
+  - pca
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  category: process_creation
+  service:
+    - prefetch
+    - registry
+    - pca
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: Prefetch [FIREFOX.EXE] was executed - run count 14 path hints: \PROGRAM FILES\MOZILLA FIREFOX\FIREFOX.EXE hash: 0x25FC0A66 volume: 1 [serial number: 0x5CE1DF5A  device path: \VOLUME{01da182ce1985a64-5ce1df5a}]
+# Example message: \Device\HarddiskVolume4\Users\User\AppData\Local\Temp\7zSC2993177\setup-stub.exe [S-1-5-21-2701124392-30314147-1419915659-1000]
+detection:
+  keywords:
+    '|re':
+      # Prefetch: up to the last eight execution times of a program (Last and Previous Last Time Executed)
+      - 'Last Time Executed-LOG Prefetch \[[^\]]+\] was executed - run count \d+ .*LOG-WinPrefetch-prefetch$'
+      # BAM: program path or application identifier and the SID of the user
+      - 'Last Time Executed-REG .+ \[S-1-[\d-]+\] REG-Background Activity Moderator Registry Key-winreg/bam$'
+      # UserAssist: program, shortcut or application identifier started in the desktop (UEME_ values are counters of UserAssist itself)
+      - 'Last Time Executed-REG \[[^\]]+\] UserAssist entry: \d+ Value name: (?!UEME_).+ REG-UserAssist Registry Key-winreg/userassist$'
+      # PCA log: program path
+      - 'Last Time Executed-LOG \[[^\]]+\] was executed - .*LOG-Program Compatibility Assistant \(PCA\) Log-winpca_\w+$'
+  condition: keywords
+level: informational
+category: Program Execution
+high_level_event:
+  type: Program Execution
+  description: "{keys[Message]}"
+reasoning:
+  description: "Program execution found in {evidence}"

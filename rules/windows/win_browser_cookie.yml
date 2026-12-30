@@ -1,0 +1,45 @@
+title: Browser Cookie
+id: 53cbc812-7cde-4563-84db-c9ea2630616f
+status: experimental
+description: Detects a cookie stored by a browser. A cookie can come from an advertisement or another resource in a page, so it does not prove that the user visited the site.
+references:
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/sqlite_plugins/chrome_cookies.py
+  - https://github.com/log2timeline/plaso/blob/main/plaso/parsers/sqlite_plugins/firefox_cookies.py
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+tags:
+  - web_browsing
+  - cookie
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product:
+    - firefox
+    - chromium
+  service:
+    - sqlite/chrome_66_cookies
+    - sqlite/firefox_10_cookies
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: https://bing.com/ (MUID) Flags: [HTTP only] = False [Persistent] = True
+detection:
+  keywords:
+    '|re':
+      # by parser name: Plaso calls the source of Firefox cookies "Firefox Cache"
+      - 'WEBHIST-.*-sqlite/(chrome|firefox)_\d+_cookies$'
+  condition: keywords
+level: informational
+category: Web
+high_level_event:
+  type: Browser Cookie
+  description: "Cookie of {keys[Domain]} stored by {keys[Browser]}"
+  keys:
+    - name: Browser
+      source: get_browser
+    - name: URL
+      source: extract_url
+    - name: Domain
+      source: extract_domain_from_url
+reasoning:
+  description: "Browser Cookie found in {evidence}"

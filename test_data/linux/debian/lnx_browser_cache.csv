@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:28:32.935852+00:00,Creation Time,WEBHIST,Chrome Cache,Original URL: Chrome/136.0.7103.113-Google Inc. (Google)-ANGLE (Google  Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE))  SwiftShader driver-5.0.0)-5.0.0-Google-A,chrome_cache,EXT:/home/kenny/.config/BraveSoftware/Brave-Browser/Default/GPUCache/index,-
+2025-05-26T02:28:32.937135+00:00,Creation Time,WEBHIST,Chrome Cache,Original URL: Chrome/136.0.7103.113-Google Inc. (Google)-ANGLE (Google  Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE))  SwiftShader driver-5.0.0)-5.0.0-Google-A,chrome_cache,EXT:/home/kenny/.config/BraveSoftware/Brave-Browser/Default/GPUCache/index,-

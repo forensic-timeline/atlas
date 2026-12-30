@@ -1,0 +1,45 @@
+title: Google search
+id: 0dc13708-127a-4fb3-8d3e-42fee5a7308a
+status: experimental
+description: Google searches based on URL structure
+references:
+  - https://bitbucket.org/chrishargreaves/pydft-analysers/src/master/Analysers/Web/GoogleSearch.py
+  - https://serpapi.com/blog/google-search-parameters/
+tags:
+  - web_browsing
+  - search_activity
+  - google
+author: Jony Patterson, Hudan Studiawan, Java Kanaya Prada
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product:
+    - firefox
+    - chromium
+  service:
+    - sqlite/firefox_history
+    - sqlite/chrome_27_history
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: https://www.google.com/search?q=how+to+perform+sql+injection+attack&sca_esv=593660335&source=hp&ei=JCKKZa2nJpyQ4-EPxMC0gAc&iflsig=AO6bgOgAAAAAZYowNLiilF7qtRZRa87l8OG8Glw10jwB&ved=0ahUKEwitye3776uDAxUcyDgGHUQgDXAQ4dUDCAk&uact=5&oq=how+to+perform+sql+injection+attack&gs_lp=Egdnd3Mtd2l6IiNob3cgdG8gcGVyZm9ybSBzcWwgaW5qZWN0aW9uIGF0dGFjazIHEAAYgAQYEzIHEAAYgAQYEzIHEAAYgAQYEzIHEAAYgAQYEzIIEAAYFhgeGBMyCBAAGBYYHhgTMggQABgWGB4YEzIIEAAYFhgeGBMyCBAAGBYYHhgTMggQABgWGB4YE0i1ZVDZFVjRWHABeACQAQCYAewHoAH2Y6oBDzAuMS40LjQuMy4yLjguMbgBA8gBAPgBAagCCsICEBAAGAMYjwEY5QIY6gIYjAPCAhAQLhgDGI8BGOUCGOoCGIwDwgIFEAAYgATCAggQLhiABBjUAsICCBAAGIAEGLEDwgILEAAYgAQYsQMYgwHCAgUQLhiABMICBBAAGAPCAggQLhiABBixA8ICBhAAGBYYHsICCRAAGIAEGA0YEw&sclient=gws-wiz (how to perform sql injection attack - Penelusuran Google) [count: 1] Host: www.google.com visited from: https://www.google.com/?gws_rd=ssl (www.google.com) (URL not typed directly) Transition: LINK
+detection:
+  keywords:
+    '|all|re':
+      - 'WEBHIST'
+      - 'https?:\/\/'
+      - 'www\.google\.(com|co\.[a-z]{2})'
+      - '\/search\?.*q='
+  condition: keywords
+level: informational
+category: Web
+high_level_event:
+  type: Google Search
+  description: Google Search for {keys[Search_Term]}
+  keys:
+    - name: Browser
+      source: get_browser
+    - name: Search_Term
+      source: extract_google_search_term
+reasoning:
+  description: The source WEBHIST was found in {plugin}, and Google Search URL found in {evidence}

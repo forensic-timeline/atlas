@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2015-10-09 05:25:38.222242+00:00,Content Modification Time,EVT,WinEVTX,[4608 / 0x1200] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: [] Computer Name: DC01.contoso.local Record Number: 1101704 Event Level: 0,winevtx,NTFS:\Windows\System32\winevt\Logs\Security.evtx,-

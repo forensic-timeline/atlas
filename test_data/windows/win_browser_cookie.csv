@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2023-12-26 00:35:33.922153+00:00,Creation Time,WEBHIST,Chrome Cookies,https://bing.com/ (MUID) Flags: [HTTP only] = False [Persistent] = True,sqlite/chrome_66_cookies,NTFS:\Users\User\AppData\Local\Microsoft\Edge\User Data\Default\Network\Cookies,-
+2023-12-26 00:46:17.220000+00:00,Creation Time,WEBHIST,Firefox Cache,http://www.w3schools.com/ (_pbjs_userid_consent_data) Flags: [HTTP only]: False,sqlite/firefox_10_cookies,NTFS:\Users\User\AppData\Roaming\Mozilla\Firefox\Profiles\my7atezl.default-release\cookies.sqlite,-

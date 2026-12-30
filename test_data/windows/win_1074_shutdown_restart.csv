@@ -1,0 +1,2 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2023-12-26 00:48:16.151380+00:00,Content Modification Time,EVT,WinEVTX,[1074 / 0x0432] Provider identifier: {b0aa8734-56f7-41cc-b2f4-de228e98b946} Source Name: User32 Strings: ['C:\\Windows\\System32\\RuntimeBroker.exe (WINDEV2311EVAL)'  'WINDEV2311EVAL'  'Other (Unplanned)'  '0x0'  'power off'  None  'WINDEV2311EVAL\\User'] Computer Name: WinDev2311Eval Record Number: 1896 Event Level: 4,winevtx,NTFS:\Windows\System32\winevt\Logs\System.evtx,-

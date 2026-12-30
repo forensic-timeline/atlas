@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2023-12-26 00:37:07.947361+00:00,Creation Time,FILE,File stat,NTFS:\Users\User\Downloads\Firefox Installer.exe Type: file,filestat,NTFS:\Users\User\Downloads\Firefox Installer.exe,-
+2023-12-26 00:43:09.917592+00:00,Content Modification Time,FILE,File stat,NTFS:\Users\Public\Desktop\Firefox.lnk Type: file,filestat,NTFS:\Users\Public\Desktop\Firefox.lnk,-

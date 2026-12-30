@@ -1,0 +1,37 @@
+title: Windows App Package Registered
+id: 88ece304-85f7-4da6-85b4-7cb19db05005
+status: experimental
+description: Detects AppXDeployment-Server event 400 of a Register operation, i.e. an app package that is already on the computer was registered for a user, e.g. the built-in apps at the first logon. It is not the installation of a new application. Normal system activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/windows/win32/appxpkg/troubleshooting
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - app_package
+  - appx
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: appxdeployment-server
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [400 / 0x0190] Provider identifier: {3f471139-acb7-4a01-b7a7-ff5da4ba2d43} Source Name: Microsoft-Windows-AppXDeployment-Server Strings: ['6'  'Microsoft.AsyncTextService_10.0.22621.1_neutral__8wekyb3d8bbwe'  ' (AppxManifest.xml) '  'C:'  '0x00000000'  'true'  '\\\\?\\Volume{003304ef-4aef-4f53-b084-1d0010452165}'  'false'  '0x00000001'  'false'  '0x0004000004040240'  'false'  'false'  'false'  'NULL'  'svchost.exe AppReadiness'  'false'  '0x00000408'  '0x00000800'  'false'  'false'  ''  ''  'ms-resource:AppDisplayName'] Computer Name: WinDev2311Eval Record Number: 8451 Event Level: 4
+# Example message: [400 / 0x0190] Provider identifier: {3f471139-acb7-4a01-b7a7-ff5da4ba2d43} Source Name: Microsoft-Windows-AppXDeployment-Server Strings: ['6'  'CanonicalGroupLimited.UbuntuonWindows_2004.2022.1.0_neutral_~_79rhkp1fndgsc'  ' (AppxBundleManifest.xml) '  'C:'  '0x00000003'  'true'  '\\\\?\\Volume{003304ef-4aef-4f53-b084-1d0010452165}'  'false'  '0x00000008'  'false'  '0x0004000004040240'  'false'  'false'  'false'  'NULL'  'svchost.exe AppReadiness'  'false'  '0x00000400'  '0x00000800'  'false'  'false'  ''  ''  ' '] Computer Name: WinDev2311Eval Record Number: 9193 Event Level: 4
+detection:
+  keywords:
+    '|all|re':
+      # event 400 = deployment operation finished successfully; first string 6 = Register (1 = Add, 2 = Remove)
+      - '\[400 / 0x0190\] Provider identifier: \{3f471139-acb7-4a01-b7a7-ff5da4ba2d43\}'
+      - 'Source Name: Microsoft-Windows-AppXDeployment-Server Strings: \[''6''  '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Application Installation
+high_level_event:
+  type: App Package Registration
+  description: "An app package was registered for a user (AppXDeployment-Server event 400)"
+reasoning:
+  description: "AppXDeployment-Server event 400 (Register operation) found in {evidence}"

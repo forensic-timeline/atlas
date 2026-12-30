@@ -1,0 +1,37 @@
+title: Windows Local Group Membership Enumerated
+id: c6dd4360-ffcd-44e1-b243-7c0a2545a315
+status: experimental
+description: Detects Windows Security event 4799 (A security-enabled local group membership was enumerated), logged when a process reads the members of a local group, e.g. Administrators. Windows services do this regularly, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4799
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - account_management
+  - local_group
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [4799 / 0x12bf] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['Administrators'  'Builtin'  'S-1-5-32-544'  'S-1-5-18'  'WINDEV2311EVAL$'  'WORKGROUP'  '0x00000000000003e7'  '0x0000000000000234'  'C:\\Windows\\System32\\SearchIndexer.exe'] Computer Name: WinDev2311Eval Record Number: 3387 Event Level: 0
+# Example message: [4799 / 0x12bf] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['Backup Operators'  'Builtin'  'S-1-5-32-551'  'S-1-5-18'  'WINDEV2311EVAL$'  'WORKGROUP'  '0x00000000000003e7'  '0x0000000000000234'  'C:\\Windows\\System32\\SearchIndexer.exe'] Computer Name: WinDev2311Eval Record Number: 3388 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4799 / 0x12bf\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Account Management
+high_level_event:
+  type: Local Group Enumeration
+  description: "A security-enabled local group membership was enumerated (Security event 4799)"
+reasoning:
+  description: "Security event 4799 (A security-enabled local group membership was enumerated) found in {evidence}"

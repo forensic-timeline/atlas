@@ -1,0 +1,36 @@
+title: Windows Cryptographic Operation
+id: fce67679-c4ea-4f4a-a9c6-dc22078bd822
+status: experimental
+description: Detects Windows Security event 5061 (Cryptographic operation), logged when a process opens, creates or uses a cryptographic key of a Key Storage Provider, e.g. the browser Edge at startup. Normal system/user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5061
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - cryptography
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [5061 / 0x13c5] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-21-2701124392-30314147-1419915659-1000'  'User'  'WINDEV2311EVAL'  '0x000000000002d691'  'Microsoft Software Key Storage Provider'  'ECDSA_P256'  'Microsoft-Edge-TB-test-key'  '%%2500'  '%%2481'  '0x00000000'] Computer Name: WinDev2311Eval Record Number: 3363 Event Level: 0
+# Example message: [5061 / 0x13c5] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['S-1-5-18'  'WINDEV2311EVAL$'  'WORKGROUP'  '0x00000000000003e7'  'Microsoft Software Key Storage Provider'  'RSA'  'e0dface7-382b-a2f4-37f2-bb9aa3a3a117'  '%%2500'  '%%2480'  '0x00000000'] Computer Name: WinDev2311Eval Record Number: 3367 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[5061 / 0x13c5\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Cryptography
+high_level_event:
+  type: Cryptographic Operation
+  description: "A cryptographic operation was performed (Security event 5061)"
+reasoning:
+  description: "Security event 5061 (A cryptographic operation was performed) found in {evidence}"

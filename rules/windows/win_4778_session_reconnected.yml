@@ -1,0 +1,36 @@
+title: Windows Session Reconnected
+id: ab9b8995-0b73-448a-8471-84eb72fee23d
+status: experimental
+description: Detects Windows Security event 4778 (A session was reconnected to a Window Station), logged when a user reconnects to a Remote Desktop session or switches back to a desktop with Fast User Switching. Normal user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - authentication
+  - remote_desktop
+  - security_auditing
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: security
+  os:
+    - windows
+# Source message: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778
+# Example message: [4778 / 0x12aa] Provider identifier: {54849625-5478-4994-a5ba-3e3b0328c30d} Source Name: Microsoft-Windows-Security-Auditing Strings: ['ladmin'  'CONTOSO'  '0x00000000001e01f6'  'RDP-Tcp#6'  'WIN81'  '10.0.0.100'] Computer Name: DC01.contoso.local Record Number: 237651 Event Level: 0
+detection:
+  keywords:
+    '|all|re':
+      - '\[4778 / 0x12aa\] Provider identifier: \{54849625-5478-4994-a5ba-3e3b0328c30d\}'
+      - 'Source Name: Microsoft-Windows-Security-Auditing '
+      - 'WinEVTX-winevtx$'
+  condition: keywords
+level: informational
+category: Authentication
+high_level_event:
+  type: Session Reconnected
+  description: "A session was reconnected to a Window Station (Security event 4778)"
+reasoning:
+  description: "Security event 4778 (A session was reconnected to a Window Station) found in {evidence}"

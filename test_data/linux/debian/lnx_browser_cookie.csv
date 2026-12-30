@@ -1,0 +1,3 @@
+datetime,timestamp_desc,source,source_long,message,parser,display_name,tag
+2025-05-26T02:28:47.118515+00:00,Creation Time,WEBHIST,Chrome Cookies,https://bing.com/ (MUID) Flags: [HTTP only] = False [Persistent] = True,sqlite/chrome_66_cookies,EXT:/home/kenny/.config/BraveSoftware/Brave-Browser/Default/Cookies,-
+2025-04-04T11:45:38.683944+00:00,Creation Time,WEBHIST,Firefox Cache,https://time.is/ (analytics) Flags: [HTTP only]: False,sqlite/firefox_10_cookies,EXT:/home/kenny/snap/firefox/common/.mozilla/firefox/j21zylin.default/cookies.sqlite,-

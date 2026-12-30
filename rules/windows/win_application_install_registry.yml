@@ -1,0 +1,37 @@
+title: Windows Application Installed
+id: b5defafa-37c4-4e27-96f2-5faaf55e3687
+status: experimental
+description: Detects the entry that an installer writes in the Uninstall registry key, i.e. the list of installed applications. The time is the last time the entry was written, so it can also be an update or a repair of the application. Normal system/user activity, not a threat indicator on its own.
+references:
+  - https://learn.microsoft.com/en-us/windows/win32/msi/uninstall-registry-key
+  - https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html
+tags:
+  - windows
+  - application_installation
+  - registry
+author: yasirutomo
+date: 2026/12/30
+modified: 2026/12/30
+logsource:
+  product: windows
+  service: registry
+  os:
+    - windows
+# Source message: https://zenodo.org/records/15493424
+# Example message: [HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mozilla Firefox 121.0 (x64 en-US)] Comments: [REG_SZ] Mozilla Firefox 121.0 (x64 en-US) DisplayIcon: [REG_SZ] C:\Program Files\Mozilla Firefox\firefox.exe 0 DisplayName: [REG_SZ] Mozilla Firefox (x64 en-US) DisplayVersion: [REG_SZ] 121.0 EstimatedSize: [REG_DWORD_LE] 226343 HelpLink: [REG_SZ] https://support.mozilla.org InstallLocation: [REG_SZ] C:\Program Files\Mozilla Firefox NoModify: [REG_DWORD_LE] 1 NoRepair: [REG_DWORD_LE] 1 Publisher: [REG_SZ] Mozilla URLInfoAbout: [REG_SZ] https://www.mozilla.org URLUpdateInfo: [REG_SZ] https://www.mozilla.org/firefox/121.0/releasenotes UninstallString: [REG_SZ] "C:\Program Files\Mozilla Firefox\uninstall\helper.exe"
+# Example message: [HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\MozillaMaintenanceService] Comments: [REG_SZ] Mozilla Maintenance Service DisplayIcon: [REG_SZ] C:\Program Files (x86)\Mozilla Maintenance Service\Uninstall.exe 0 DisplayName: [REG_SZ] Mozilla Maintenance Service DisplayVersion: [REG_SZ] 121.0 EstimatedSize: [REG_DWORD_LE] 336 NoModify: [REG_DWORD_LE] 1 Publisher: [REG_SZ] Mozilla UninstallString: [REG_SZ] "C:\Program Files (x86)\Mozilla Maintenance Service\uninstall.exe"
+detection:
+  keywords:
+    '|all|re':
+      # an application in the Uninstall key, with the name shown in the list of installed applications
+      - '\[HKEY_(LOCAL_MACHINE|CURRENT_USER)\\Software\\(Wow6432Node\\)?Microsoft\\Windows\\CurrentVersion\\Uninstall\\[^\\]+\] '
+      - 'DisplayName: \[REG_\w+\] \S'
+      - 'REG-Registry Key-winreg/winreg_default$'
+  condition: keywords
+level: informational
+category: Application Installation
+high_level_event:
+  type: Application Installation
+  description: "{keys[Message]}"
+reasoning:
+  description: "Uninstall registry entry found in {evidence}"
